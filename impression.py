@@ -463,7 +463,7 @@ class Page(Common):
 
             # Chapter and page numbers for this page
             chapter_page = self.read_word(i + 4)
-            self.chapter = (chapter_page & 0xffff0000) >> 16
+            self.chapter = (chapter_page & 0xffff0000L) >> 16
             self.page = chapter_page & 0xffff
 
         i = i + 8
@@ -729,7 +729,7 @@ class Frame(Common):
         #    self.local_content = 0
 
         # The number of the frame in the display order is found from the flags word.
-        frame_number = (flags & 0xff000000) >> 24
+        frame_number = (flags & 0xff000000L) >> 24
 
         i = i + 4
 
@@ -863,7 +863,7 @@ class Frame(Common):
 
             # Read the angle of rotation of the image about its origin (always positive, anticlockwise
             # rotation).
-            self.angle = (self.read_word(i) & 0xffff0000) >> 16
+            self.angle = (self.read_word(i) & 0xffff0000L) >> 16
 
         else:
 
@@ -980,7 +980,7 @@ class TextSetup(Common):
             # The second byte appears to be some sort of counter which represents the
             # instance of a style application, beginning when the style is set and
             # ending when it is unset.
-            counter = (word & 0xffffff00) >> 8
+            counter = (word & 0xffffff00L) >> 8
 
             self.text.append( ['apply style', (counter, style)] )
 
@@ -1148,7 +1148,7 @@ class Text(Common):
                     # The second byte appears to be some sort of counter which represents the
                     # instance of a style application, beginning when the style is set and
                     # ending when it is unset.
-                    counter = (word  >> 8) & 0xffffff00 
+                    counter = (word  >> 8) & 0xffffff00L
 
                     words.append( (counter, style) )
 
@@ -1174,7 +1174,7 @@ class Text(Common):
                     # The second byte appears to be some sort of counter which represents the
                     # instance of a style application, beginning when the style is set and
                     # ending when it is unset.
-                    counter = (word & 0xffffff00) >> 8 
+                    counter = (word & 0xffffff00L) >> 8 
 
                     words.append( (counter, style) )
 
@@ -1859,7 +1859,7 @@ class Style(Common):
         self.paragraph_apply = (self.read_word(i) & 0x20000000) != 0
 
         # New index and contents labels
-        self.has_index_label = (self.read_word(i) & 0x80000000) != 0
+        self.has_index_label = (self.read_word(i) & 0x80000000L) != 0
         self.has_contents_label = (self.read_word(i) & 0x40000000) != 0
 
         # The contents labels level
@@ -2155,7 +2155,7 @@ class Style(Common):
 
             # Line spacing, if defined, is expressed at 0x6c. Whether it is expressed as a percentage
             # of text size is determine by the top bit.
-            if (self.read_word(i) & 0x80000000) != 0:
+            if (self.read_word(i) & 0x80000000L) != 0:
 
                 # A percentage
                 self.line_spacing = ((self.read_word(i) & 0x7fffffff) * 100.0) / 0x10000
@@ -2319,7 +2319,7 @@ class Style(Common):
         for j in range(0, number_of_ruler_tabs):
 
             word = self.read_word(i)
-            self.tab_defns.append( ((word & 0xffffff00) >> 8, self.tab_type_list[word & 0xff]) )
+            self.tab_defns.append( ((word & 0xffffff00L) >> 8, self.tab_type_list[word & 0xff]) )
 
             i = i + 4
 
@@ -2627,7 +2627,7 @@ class Content(Common):
             
             # The word which marks the end of the definition has the same
             # second byte.
-            next = start & 0xffffff00
+            next = start & 0xffffff00L
             
             # The length is the everything but the first byte in the word.
             length = (start >> 8) & 0xffffff
@@ -3006,7 +3006,7 @@ class PageCollection(Common):
 
             start_block = self.read_word()
 
-            block_length = ((start_block & 0xffffff00) >> 8)
+            block_length = ((start_block & 0xffffff00L) >> 8)
             next_offset = start_offset + block_length
 
             # Look for a word with this second byte.
@@ -3023,7 +3023,7 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00 != start_block:
+                if end_block & 0xffffff00L != start_block:
 
                     raise ImpressionError, \
                           "The identifier %x at %x did not match %x at %x" % \
@@ -3046,7 +3046,7 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00 != start_block:
+                if end_block & 0xffffff00L != start_block:
 
                     raise ImpressionError, \
                           "The identifier %x at %x did not match %x at %x" % \
@@ -3070,7 +3070,7 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00 != start_block:
+                if end_block & 0xffffff00L != start_block:
 
                     raise ImpressionError, \
                           "The identifier %x at %x did not match %x at %x" % \
@@ -3094,7 +3094,7 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00 != start_block:
+                if end_block & 0xffffff00L != start_block:
 
                     raise ImpressionError, \
                           "The identifier %x at %x did not match %x at %x" % \
@@ -3118,7 +3118,7 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00 != start_block:
+                if end_block & 0xffffff00L != start_block:
 
                     raise ImpressionError, \
                           "The identifier %x at %x did not match %x at %x" % \
@@ -4663,7 +4663,7 @@ class Document(Common):
 
             start_block = self.read_word()
 
-            block_length = ((start_block & 0xffffff00) >> 8)
+            block_length = ((start_block & 0xffffff00L) >> 8)
             next_offset = start_offset + block_length
             
             # Look for a word with this second byte.
@@ -4681,7 +4681,7 @@ class Document(Common):
                 # The end of the block must match the beginning.
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00 != start_block:
+                if end_block & 0xffffff00L != start_block:
 
                     raise ImpressionError, \
                           "The identifier %x at %x did not match %x at %x" % \
@@ -4720,7 +4720,7 @@ class Document(Common):
                 # The end of the block must match the beginning.
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00 != start_block:
+                if end_block & 0xffffff00L != start_block:
 
                     raise ImpressionError, \
                           "The identifier %x at %x did not match %x at %x" % \
