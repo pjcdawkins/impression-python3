@@ -4,4 +4,4 @@ __init__.py
 Initialisation for the Impression package.
 """
 
-__all__ = ["arguments", "drawfile", "drawtrans", "fonts", "impression"]
+__all__ = ["arguments", "drawtrans", "fonts", "impression"]
