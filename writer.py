@@ -351,9 +351,11 @@ class Line:
                 item.x = item.x + displace_by
 
 
-    def write_line(self, container, writer, page_height):
+    def write_line(self, container, writer, page_height, baseline, first_line,
+                   trailing):
 
-        """write_line(container, writer, page_height)
+        """write_line(container, writer, page_height, baseline, first_line,
+        \r            trailing)
         \r
         \rThis method is called when a Writer object needs to produce a line of text
         \rin the relevant format. The implementation in the base Line class performs
@@ -376,6 +378,20 @@ class Line:
         \r              appropriate values for output formats which specify the
         \r              page origin as the bottom left corner of the page.
         \r
+        \r baseline:    The vertical displacement of the text from the vertical
+        \r              coordinates when the line was created. Note that this
+        \r              value could have been added to the vertical coordinates
+        \r              by the impression module but is currently given
+        \r              separately so that subclasses of this class can ignore
+        \r              it if they wish.
+        \r
+        \r first_line:  A flag which indicates whether this line is the first
+        \r              in a paragraph.
+        \r
+        \r trailing:    A flag which indicates whether this line is the last
+        \r              in a paragraph.
+        \r
+        \r
         \rSubclasses could:
         \r
         \r - Add the items in the text list (self.text_list) to containers so that
@@ -388,8 +404,31 @@ class Line:
         \r - Add the line container to the container object passed as a parameter
         \r   to this method.
         """
-        pass
         
+        # Convert the coordinates of this object to native coordinates for
+        # later use.
+        
+        # Find the alignment of the text line using the paragraph information
+        # stored in the writer object.
+        left_margin, right_margin, align_style = \
+            self.find_text_placement(first_line, trailing)
+        
+        # Horizontally distribute the text on the baseline.
+        # The baseline is a displacement from the text's vertical position.
+        self.position_text(
+            left_margin, right_margin, baseline, align_style
+            )
+        
+        # Add the items in the text list to the line group.
+        
+        for item in self.text_list:
+        
+            if isinstance(item, writer.Text):
+            
+                # Create some text.
+                pass
+
+
 
 class Writer:
 
@@ -590,4 +629,7 @@ class Writer:
         # needs.
         
         # Write the line using the line object specified.
-        line_object.write_line(None, self, self.page_height)
+        line_object.write_line(
+            None, self, self.page_height, self.baseline, self.first_line,
+            self.trailing
+            )
