@@ -4,7 +4,7 @@ writer.py
 General writer classes for Impression documents.
 """
 
-import fonts, impression
+import fonts, impression, string
 
 
 class WriterError(Exception):
@@ -29,7 +29,7 @@ def clean_string(s):
 
 class UnderBaseStyle:
 
-    background_color = impression.RGBTColour( 255, 255, 255, 255 )
+    background_colour = impression.RGBTColour( 255, 255, 255, 255 )
 
 
 class Text:
@@ -56,6 +56,7 @@ class Text:
 
             # It would be useful to introduce a fallback option to cover this situation.
             raise
+        #print self.font
 
     def width(self):
 
@@ -225,7 +226,7 @@ class Line:
         
             # Normally, measure the margin from the right hand side of the frame.
             right_margin = min(
-                self.x2 - self.inset_h + right_margin, self.x2 - self.inset_
+                self.x2 - self.inset_h + right_margin, self.x2 - self.inset_h
                 )
 
         return left_margin, right_margin, align_style
@@ -583,4 +584,10 @@ class Writer:
 
     def write_line(self, line_object):
 
-        #
+        # The way the writer deals with the line object depends on the output
+        # format. By default, just pass the writer object to the write_line
+        # method of the line_object and let it discover the information it
+        # needs.
+        
+        # Write the line using the line object specified.
+        line_object.write_line(None, self, self.page_height)
