@@ -27,7 +27,7 @@ impression.py
 Reads the document structure of Impression files.
 """
 
-import os, sys, string, types
+import os, sys, string, struct, types
 
 
 __author__ = "David Boddie <david@boddie.org.uk>"
@@ -62,6 +62,34 @@ class Common:
             i = i + 1
     
         return n
+    
+    # Little endian reading
+    
+    def read_signed_word(self, s):
+    
+        return struct.unpack("<i", s)[0]
+    
+    def read_unsigned_word(self, s):
+    
+        return struct.unpack("<I", s)[0]
+    
+    def read_signed_byte(self, s):
+    
+        return struct.unpack("<b", s)[0]
+    
+    def read_unsigned_byte(self, s):
+    
+        return struct.unpack("<B", s)[0]
+    
+    def read_unsigned_half_word(self, s):
+    
+        return struct.unpack("<H", s)[0]
+    
+    def read_signed_half_word(self, s):
+    
+        return struct.unpack("<h", s)[0]
+    
+    # Unit conversions
     
     def unit_to_mpt(self, n):
 
@@ -258,17 +286,17 @@ class Common:
         """integer = read_word(offset)
         \r
         \rRead the four byte, little endian word stored at the specified offset in the object's
-        \rdata area and return it as an integer.
+        \rdata area and return it as a signed integer.
         """
         
-        return self.str2num(4, self.data[offset:offset+4])
+        return self.read_signed_word(self.data[offset:offset+4])
     
     def read_words(self, offset, endings, include = 0):
 
         """words = read_word(offset, endings, include = 0)
         \r
         \rRead a sequence of four byte, little endian words beginning at the specified offset
-        \rin the object's data area and return them as a list of integers.
+        \rin the object's data area and return them as a list of signed integers.
         \r
         \rThe sequence will be terminated if an integer matching any of those in the endings
         \rlist is found. The terminating ending is included in the list of words if the
@@ -784,10 +812,10 @@ class Frame(Common):
 
         self.borders = \
         {
-            'top':    self.str2num(1, self.data[i]),
-            'left':   self.str2num(1, self.data[i+1]),
-            'right':  self.str2num(1, self.data[i+2]),
-            'bottom': self.str2num(1, self.data[i+3])
+            'top':    self.read_unsigned_byte(self.data[i]),
+            'left':   self.read_unsigned_byte(self.data[i+1]),
+            'right':  self.read_unsigned_byte(self.data[i+2]),
+            'bottom': self.read_unsigned_byte(self.data[i+3])
         }
 
         i = i + 4
@@ -1942,7 +1970,7 @@ class Style(Common):
 
             # If auto indent is used then it can be either off (0) or on (1), as defined in the
             # lowest byte.
-            self.auto_indent = (self.str2num(1, self.data[i]) & 0x01) != 0
+            self.auto_indent = (self.read_unsigned_byte(self.data[i]) & 0x01) != 0
 
             i = i + 1
 
@@ -1969,7 +1997,7 @@ class Style(Common):
 
             # The word at 0x40 determines the level of underline to be displayed (by default)
             # with the text. This is either 0 (no underline), 1 or 2.
-            self.underline = self.str2num(1, self.data[i])
+            self.underline = self.read_unsigned_byte(self.data[i])
 
             i = i + 1
 
@@ -1977,22 +2005,22 @@ class Style(Common):
 
             # At 0x40 the flags determine whether the text should be presented as subscript or
             # superscript. Note that the text can be either or neither, but not both.
-            self.subscript = (self.str2num(1, self.data[i]) & 0x03) == 0x01
-            self.superscript = (self.str2num(1, self.data[i]) & 0x03) == 0x02
+            self.subscript = (self.read_unsigned_byte(self.data[i]) & 0x03) == 0x01
+            self.superscript = (self.read_unsigned_byte(self.data[i]) & 0x03) == 0x02
 
             i = i + 1
 
         if has_strikeout:
 
             # The strikeout effect is given in the word at 0x40 and can either be 0 (off) or 1 (on).
-            self.strikeout = (self.str2num(1, self.data[i]) & 0x01) != 0
+            self.strikeout = (self.read_unsigned_byte(self.data[i]) & 0x01) != 0
 
             i = i + 1
 
         if has_alignment:
 
             # Justification of the paragraph text is specified using a byte value from 0 to 3.
-            justify = self.str2num(1, self.data[i])
+            justify = self.read_unsigned_byte(self.data[i])
 
             self.justification = self.justify_list[justify]
 
@@ -2001,21 +2029,21 @@ class Style(Common):
         if has_keep_single_para:
 
             # Keep together single paragraphs (lowest byte in 0x44).
-            self.keep_together_single_para = (self.str2num(1, self.data[i]) & 0x01) == 1
+            self.keep_together_single_para = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
 
             i = i + 1
 
         if has_keep_multiple_para:
 
             # Keep multiple paragraphs
-            self.keep_together_multiple_para = (self.str2num(1, self.data[i]) & 0x01) == 1
+            self.keep_together_multiple_para = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
 
             i = i + 1
 
         if has_hyphenation:
 
             # Hyphenation is specified at 0x44. It has a value of 0 (off) or 1 (on).
-            self.hyphenation = (self.str2num(1, self.data[i]) & 0x01) != 0
+            self.hyphenation = (self.read_unsigned_byte(self.data[i]) & 0x01) != 0
 
             i = i + 1
 
@@ -2038,7 +2066,7 @@ class Style(Common):
         if has_keep_with_next_para:
 
             # Keep with next paragraph
-            self.keep_with_next_para = (self.str2num(1, self.data[i]) & 0x01) == 1
+            self.keep_with_next_para = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
 
             i = i + 1
 
@@ -2061,15 +2089,15 @@ class Style(Common):
         if has_page_grid_lock:
 
             # Style is locked to page grid (lowest byte of 0x50).
-            self.page_grid_lock = (self.str2num(1, self.data[i]) & 0x01) == 1
+            self.page_grid_lock = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
 
             i = i + 1
 
         # Whether rule-offs above and below are present is specified in the flags at 0x50.
         if has_rule_offs:
 
-            self.rule_off_above = (self.str2num(1, self.data[i]) & 0x02) != 0
-            self.rule_off_below = (self.str2num(1, self.data[i]) & 0x04) != 0
+            self.rule_off_above = (self.read_unsigned_byte(self.data[i]) & 0x02) != 0
+            self.rule_off_below = (self.read_unsigned_byte(self.data[i]) & 0x04) != 0
 
             i = i + 1
 
@@ -2079,13 +2107,13 @@ class Style(Common):
         # values of 0x00 (off) indicate the normal effect behaviour.
         if has_italic:
 
-            self.italic_on = (self.str2num(1, self.data[i]) & 0xff) == 1
+            self.italic_on = (self.read_unsigned_byte(self.data[i]) & 0xff) == 1
 
             i = i + 1
 
         if has_bold:
 
-            self.bold_on = (self.str2num(1, self.data[i]) & 0xff) == 1
+            self.bold_on = (self.read_unsigned_byte(self.data[i]) & 0xff) == 1
 
             i = i + 1
 
@@ -2926,13 +2954,13 @@ class PageCollection(Common):
 
         if addr is None:
 
-            return self.str2num(4, self.file.read(4))
+            return Common.read_signed_word(self, self.file.read(4))
 
         else:
 
             old_addr = self.file.tell()
             self.file.seek(addr, 0)
-            word = self.str2num(4, self.file.read(4))
+            word = Common.read_signed_word(self, self.file.read(4))
             self.file.seek(old_addr, 0)
 
             return word
@@ -2941,7 +2969,9 @@ class PageCollection(Common):
 
         k = []
 
-        for index in range(0, len(self.page_offsets)):
+        # Do not include the end of the page collection table in the list of
+        # available keys.
+        for index in range(0, len(self.page_offsets)-1):
 
             k.append(index)
 
@@ -3218,13 +3248,13 @@ class ContentCollection(Common):
 
         if addr is None:
 
-            return self.str2num(4, self.file.read(4))
+            return Common.read_signed_word(self, self.file.read(4))
 
         else:
 
             old_addr = self.file.tell()
             self.file.seek(addr, 0)
-            word = self.str2num(4, self.file.read(4))
+            word = Common.read_signed_word(self, self.file.read(4))
             self.file.seek(old_addr, 0)
 
             return word
@@ -3676,13 +3706,13 @@ class Document(Common):
         
         if addr is None:
 
-            return self.str2num(4, file.read(4))
+            return Common.read_signed_word(self, file.read(4))
 
         else:
 
             old_addr = file.tell()
             file.seek(addr, 0)
-            word = self.str2num(4, file.read(4))
+            word = Common.read_signed_word(self, file.read(4))
             file.seek(old_addr, 0)
 
             return word
