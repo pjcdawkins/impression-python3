@@ -362,8 +362,8 @@ class RGBTColour(Colour):
     
     colour = RGBTColour(red, green, blue, trans)
     
-    A class which is used to represent the way colours are stored in Impression
-    documents.
+    A class which is used to represent the way colours are stored in
+    Impression documents.
     
     Red, green and blue values should be between zero and 255 inclusive.
     
@@ -395,10 +395,12 @@ class BBox(Common):
     
     box = BBox(xmin, ymin, xmax, ymax)
     
-    An object used for representing rectangular regions in Impression documents.
+    An object used for representing rectangular regions in Impression
+    documents.
     
-    The horizontal minimum (xmin), vertical minimum (ymin), horizontal maximum (xmax)
-    and vertical maximum (ymax) values are all specified in millipoints.
+    The horizontal minimum (xmin), vertical minimum (ymin), horizontal
+    maximum (xmax) and vertical maximum (ymax) values are all specified in
+    millipoints.
     """
 
     def __init__(self, xmin, ymin, xmax, ymax):
@@ -445,13 +447,13 @@ class Page(Common):
     
     page = Page(data, addr)
     
-    A class containing methods common to the MasterPage and ChapterPage classes.
-    This class should be subclassed rather than used directly.
+    A class containing methods common to the MasterPage and ChapterPage
+    classes. This class should be subclassed rather than used directly.
     
-    The data parameter is a string containing the binary page data from the Impression
-    document. The addr parameter is a tuple; the first element of which is the address
-    of the data within the original document, the second is the name of the file from
-    which the data originated.
+    The data parameter is a string containing the binary page data from the
+    Impression document. The addr parameter is a tuple; the first element of
+    which is the address of the data within the original document, the second
+    is the name of the file from which the data originated.
     """
 
     def __init__(self, data, addr):
@@ -577,10 +579,10 @@ class MasterPage(Page):
     
     A class describing a master page within an Impression document.
     
-    The data parameter is a string containing the binary page data from the Impression
-    document. The addr parameter is a tuple; the first element of which is the address
-    of the data within the original document, the second is the name of the file from
-    which the data originated.
+    The data parameter is a string containing the binary page data from the
+    Impression document. The addr parameter is a tuple; the first element of
+    which is the address of the data within the original document, the second
+    is the name of the file from which the data originated.
     """
 
     def __repr__(self):
@@ -600,10 +602,10 @@ class ChapterPage(Page):
     
     A class describing the pages within an Impression document.
     
-    The data parameter is a string containing the binary page data from the Impression
-    document. The addr parameter is a tuple; the first element of which is the address
-    of the data within the original document, the second is the name of the file from
-    which the data originated.
+    The data parameter is a string containing the binary page data from the
+    Impression document. The addr parameter is a tuple; the first element of
+    which is the address of the data within the original document, the second
+    is the name of the file from which the data originated.
     """
 
     def __repr__(self):
@@ -624,13 +626,14 @@ class Frame(Common):
     
     A class describing page layout frames in an Impression document.
     
-    The frame data is supplied as a string containing the binary frame data from the
-    Impression document. The data_type is provided by the instantiating object as
-    read from the page descriptions. The belongs_to parameter is the page in which
-    this frame is used.
+    The frame data is supplied as a string containing the binary frame data
+    from the Impression document. The data_type is provided by the
+    instantiating object as read from the page descriptions.
     
-    The document version is obtained from the original document and is used to
-    control how the frame data is interpreted.
+    The belongs_to parameter is the page in which this frame is used.
+    
+    The document version is obtained from the original document and is used
+    to control how the frame data is interpreted.
     """
 
     def __init__(self, data, data_type, belongs_to, document_version):
@@ -912,7 +915,8 @@ class LineInfo(Common):
     
     A class describing the vertical positioning of text lines on a page.
     
-    The data is supplied as a string containing binary data from the original document.
+    The data is supplied as a string containing binary data from the
+    original document.
     """
 
     def __init__(self, data):
@@ -965,10 +969,10 @@ class TextSetup(Common):
     
     A description of the text style used at the beginning of a frame.
     
-    The data parameter is a string containing the binary page data from the Impression
-    document. The addr parameter is a tuple; the first element of which is the address
-    of the data within the original document, the second is the name of the file from
-    which the data originated.
+    The data parameter is a string containing the binary page data from the
+    Impression document. The addr parameter is a tuple; the first element of
+    which is the address of the data within the original document, the second
+    is the name of the file from which the data originated.
     """
 
     def __init__(self, data, addr):
@@ -1026,73 +1030,79 @@ class Text(Common):
     
     text = Text(data, block_type, lineinfo, addr, first_line, trailing)
     
-    A class used to describe the properties of a line of text found in a document.
-    
-    The data parameter is a string containing the binary page data from the Impression
+    A class used to describe the properties of a line of text found in a
     document.
     
-    The block_type describes whether the line is at the beginning or end of a paragraph
-    and is derived from the corresponding word found in the relevant content area.
+    The data parameter is a string containing the binary page data from the
+    Impression document.
     
-    The addr parameter is a tuple; the first element of which is the address of the
-    data within the original document, the second is the name of the file from
-    which the data originated.
+    The block_type describes whether the line is at the beginning or end of
+    a paragraph and is derived from the corresponding word found in the
+    relevant content area.
     
-    The first_line and trailing flags actually specify whether the line is a leading
-    or trailing line in a paragraph and have usually been interpreted from the
-    block_type value. Note that the first_line flag is only really useful for the
-    first line in a frame.
+    The addr parameter is a tuple; the first element of which is the address
+    of the data within the original document, the second is the name of the
+    file from which the data originated.
     
-    The text and various commands desribing the line content are stored in the "text"
-    attribute of the created object. This attribute is a list in which pieces of text
-    are represented as strings but where any other type of information is stored as
-    a sequence (a tuple or list). The first elements in these sequences may be treated
-    as a command with the other elements as arguments. Examples of these commands and
-    their arguments follow:
+    The first_line and trailing flags actually specify whether the line is a
+    leading or trailing line in a paragraph and have usually been
+    interpreted from the block_type value. Note that the first_line flag is
+    only really useful for the first line in a frame.
+    
+    The text and various commands desribing the line content are stored in
+    the "text" attribute of the created object. This attribute is a list in
+    which pieces of text are represented as strings but where any other type
+    of information is stored as a sequence (a tuple or list). The first
+    elements in these sequences may be treated as a command with the other
+    elements as arguments. Examples of these commands and their arguments
+    follow:
     
         Command       Arguments
-      "apply style"   One or more tuples of the form (counter, style) of which the
-                      first tuple is usually ignored. The style is an offset into
-                      the original document's style table but this information can
-                      be used with a StyleCollection object to obtain the appropriate
-                      style.
+      "apply style"   One or more tuples of the form (counter, style) of
+                      which the first tuple is usually ignored. The style is
+                      an offset into the original document's style table but
+                      this information can be used with a StyleCollection
+                      object to obtain the appropriate style.
     
-      "page number"   An string describing the format to be used when describing the
-                      current page number. This will be "arabic", "roman" or "Roman"
-                      for numbers of the form "123", "iv" and "IV" respectively.
+      "page number"   An string describing the format to be used when
+                      describing the current page number. This will be
+                      "arabic", "roman" or "Roman" for numbers of the form
+                      "123", "iv" and "IV" respectively.
     
      "horizontal space"
     
-                      An integer measurement of the number of millipoints between the
-                      previous piece of text and the next. This integer may be
-                      negative.
+                      An integer measurement of the number of millipoints
+                      between the previous piece of text and the next. This
+                      integer may be negative.
     
-     "embedded frame" Six integers, the last two of which are the respective width
-                      and height of the embedded frame. This is used to place gaps in
-                      the text and does not necessarily refer to the frame or its
-                      content.
+     "embedded frame" Six integers, the last two of which are the respective
+                      width and height of the embedded frame. This is used
+                      to place gaps in the text and does not necessarily
+                      refer to the frame or its content.
     
      "special character"
     
                       A special character is given as a string.
     
-        "margins"     The left and right margins are given as integer adjustments,
-                      specified in millipoints, to the horizontal frame boundaries
-                      after horizontal frame inset has been taken into account.
+        "margins"     The left and right margins are given as integer
+                      adjustments, specified in millipoints, to the
+                      horizontal frame boundaries after horizontal frame
+                      inset has been taken into account.
     
-                      If the right margin is a positive value then it is measured as
-                      a rightwards adjustment to the left hand frame boundary and
-                      inset, otherwise it is measured from the right hand frame
-                      boundary and inset. The left margin is always measured from the
-                      left hand frame boundary and inset.
+                      If the right margin is a positive value then it is
+                      measured as a rightwards adjustment to the left hand
+                      frame boundary and inset, otherwise it is measured from
+                      the right hand frame boundary and inset. The left
+                      margin is always measured from the left hand frame
+                      boundary and inset.
     
-         "kern"       The kerning applied to the following text given as horizontal
-                      and vertical displacments, specified for the first two words in
-                      thousandths of an em then, for the last two words, in
-                      millipoints.
+         "kern"       The kerning applied to the following text given as
+                      horizontal and vertical displacments, specified for the
+                      first two words in thousandths of an em then, for the
+                      last two words, in millipoints.
     
-    Other commands are just the hexadecimal form of the words read from the original
-    document and given as strings.
+    Other commands are just the hexadecimal form of the words read from the
+    original document and given as strings.
     """
 
     #special = "\x13\x14\x15\x16\x17\x18\x1d"
@@ -1393,18 +1403,18 @@ class Style(Common):
     
     style = Style(data, addr, document_version, base = 0)
     
-    The data parameter is a string containing the binary page data from the Impression
-    document. The addr parameter is a tuple; the first element of which is the address
-    of the data within the original document, the second is the name of the file from
-    which the data originated.
+    The data parameter is a string containing the binary page data from the
+    Impression document. The addr parameter is a tuple; the first element of
+    which is the address of the data within the original document, the second
+    is the name of the file from which the data originated.
     
-    The document_version is found from the original document and will be used to
-    determine how the data is interpreted.
+    The document_version is found from the original document and will be used
+    to determine how the data is interpreted.
     
-    The base flag also determines how the data will be interpreted by ignoring data
-    which the author could not decipher but which almost always appears in the
-    definition for the "BaseStyle" or "Normal" style, upon which all the other styles
-    are based.
+    The base flag also determines how the data will be interpreted by
+    ignoring data which the author could not decipher but which almost always
+    appears in the definition for the "BaseStyle" or "Normal" style, upon
+    which all the other styles are based.
     """
 
     justify_list = ['left', 'centre', 'right', 'full']
@@ -1438,15 +1448,16 @@ class Style(Common):
 
         """class = create_class()
         
-        Create a new class from an instance of this class with all the attributes which
-        were interpreted from the style definition filled in as default values.
+        Create a new class from an instance of this class with all the attributes
+        which were interpreted from the style definition filled in as default
+        values.
         
-        This scheme is useful when extracting style information from documents as it
-        allows styles to be layered by deriving a subclass from the existing style and
-        the new style to be applied. For example:
+        This scheme is useful when extracting style information from documents as
+        it allows styles to be layered by deriving a subclass from the existing
+        style and the new style to be applied. For example:
         
-        # The new style attributes should override the old ones (left to right inheritance
-        # lookup).
+        # The new style attributes should override the old ones (left to right
+        # inheritance lookup).
         
             class TextStyle(new_style, current_style):
         
@@ -2455,9 +2466,9 @@ class UnknownPiece(Common):
     piece = UnknownPiece(start, end, data, addr)
     
     A placeholder for unknown blocks of data found in a content area of a
-    document. Ideally, this class should never need to be used, but is employed
-    as a means of storing pieces of content which are not understood by the
-    author.
+    document. Ideally, this class should never need to be used, but is
+    employed as a means of storing pieces of content which are not
+    understood by the author.
     
     The start and end parameters are integers representing the words found at
     the beginning and end of the block of data.
@@ -2496,22 +2507,22 @@ class Content(Common):
     The data parameter is a string containing the binary page data from the
     Impression document.
     
-    The addr parameter is a tuple; the first element of which is the address of
-    the data within the original document, the second is the name of the file
-    from which the data originated.
+    The addr parameter is a tuple; the first element of which is the address
+    of the data within the original document, the second is the name of the
+    file from which the data originated.
     
-    The strict flag is used to determine whether blocks in the linked list used
-    in Impression document content areas should be interpreted strictly by their
-    declared lengths or whether, in the case of problems, the end of a bad block
-    should be sought. This approach was necessary when attempting to read a
-    particular Impression Junior document.
+    The strict flag is used to determine whether blocks in the linked list
+    used in Impression document content areas should be interpreted strictly
+    by their declared lengths or whether, in the case of problems, the end of
+    a bad block should be sought. This approach was necessary when attempting
+    to read a particular Impression Junior document.
     
-    An instance of this class will attempt to interpret the data provided and,
-    in the case of textual content, create a list containing pieces of content.
-    This is stored in the "pieces" attribute of the object. If the data
-    represents a Drawfile then the "content_type" object attribute will be set
-    to "Draw"; if the data is textual then "content_type" will be set to "Text";
-    for Artworks illustrations, it will be set to "Artworks".
+    An instance of this class will attempt to interpret the data provided
+    and, in the case of textual content, create a list containing pieces of
+    content. This is stored in the "pieces" attribute of the object. If the
+    data represents a Drawfile then the "content_type" object attribute will
+    be set to "Draw"; if the data is textual then "content_type" will be set
+    to "Text"; for Artworks illustrations, it will be set to "Artworks".
     """
 
     def __init__(self, data, start, addr, strict = 1):
@@ -2793,17 +2804,18 @@ class StyleCollection:
     A class for managing text styles based on the tables of styles in the
     original document.
     
-    The filename is a string containing the name of the file in which the style
-    information resides. For old format documents, this is the name of the
-    directory which contains the document information.
+    The filename is a string containing the name of the file in which the
+    style information resides. For old format documents, this is the name of
+    the directory which contains the document information.
     
     The offset_list is a list of addresses within the file mentioned, created
     by methods of the main Document class.
     
-    The old_format flag, when set, specifies that the document is split into a
-    number of files contained in an application directory. The document_version
-    is found from the original document and will be used to determine how the
-    style data is interpreted.
+    The old_format flag, when set, specifies that the document is split into
+    a number of files contained in an application directory.
+    
+    The document_version is found from the original document and will be used
+    to determine how the style data is interpreted.
     """
 
     def __init__(self, filename, offset_list, old_format, document_version):
@@ -2921,12 +2933,12 @@ class PageCollection(Common):
                                      old_format, document_version)
     
     A container for page definitions from the descriptions found in an
-    Impression document. Actual page objects are supplied on demand rather than
-    being created all at once.
+    Impression document. Actual page objects are supplied on demand rather
+    than being created all at once.
     
-    The filename is a string containing the name of the file in which the style
-    information resides. For old format documents, this is the name of the
-    directory which contains the document information.
+    The filename is a string containing the name of the file in which the
+    style information resides. For old format documents, this is the name of
+    the directory which contains the document information.
     
     A list of page offsets is provided from the information found in the
     original document and specifies the addresses within the file where the
@@ -2935,10 +2947,11 @@ class PageCollection(Common):
     The PageClass determines which class is used to instantiate page objects
     within this collection and should be either ChapterPage or MasterPage.
     
-    The old_format flag, when set, specifies that the document is split into a
-    number of files contained in an application directory. The document_version
-    is found from the original document and will be used to determine how the
-    style data is interpreted.
+    The old_format flag, when set, specifies that the document is split into
+    a number of files contained in an application directory.
+    
+    The document_version is found from the original document and will be
+    used to determine how the style data is interpreted.
     """
 
     def __init__(self, filename, page_offsets, PageClass, old_format, document_version):
@@ -3217,19 +3230,19 @@ class ContentCollection(Common):
     Actual content areas are supplied on demand rather than being created all
     at once.
     
-    The filename is a string containing the name of the file in which the style
-    information resides. For old format documents, this is the name of the
-    directory which contains the document information.
+    The filename is a string containing the name of the file in which the
+    style information resides. For old format documents, this is the name of
+    the directory which contains the document information.
     
-    A list of offsets to content is provided from the information found in the
-    original document and specifies where in the original document the content
-    areas reside. For old format documents a virtual addressing scheme is used
-    to reference content which will be found in many files inside the document
-    directory.
+    A list of offsets to content is provided from the information found in
+    the original document and specifies where in the original document the
+    content areas reside. For old format documents a virtual addressing
+    scheme is used to reference content which will be found in many files
+    inside the document directory.
     
-    The strict flag determines whether each content area should be interpreted
-    with strict checks on its integrity. This flag is passed to each Content
-    object on its creation for this purpose.
+    The strict flag determines whether each content area should be
+    interpreted with strict checks on its integrity. This flag is passed to
+    each Content object on its creation for this purpose.
     """
 
     def __init__(self, filename, offset_list, content_index = None, strict = 1):
@@ -3461,16 +3474,19 @@ class Document(Common):
     the strict flag, which will be passed to ContentCollection and Content
     objects when necessary.
     
-    The process of reading and interpreting the document structure and content
-    can be monitored by setting the verbose flag. Progress will be printed as
-    it is made.
+    The process of reading and interpreting the document structure and
+    content can be monitored by setting the verbose flag. Progress will be
+    printed as it is made.
     
     If the document is read without problems and the conversion process is
     successful, a number of attributes will be created which can be used to
     extract document information for reuse.
     
-      chapter_pages : A list of ChapterPage objects corresponding to each page
-                      used in the document.
+      chapter_pages     A collection of ChapterPage objects corresponding to
+                        each page used in the document.
+      
+      master_pages      A collection of MasterPage objects corresponding to
+                        each master page declared in the document.
     """
     
     def __init__(self, filename, borders = 1, strict = 1, verbose = 0):
