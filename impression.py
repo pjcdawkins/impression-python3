@@ -2289,7 +2289,7 @@ class Style(Common):
 
 
         # Cheat: for the base style, there are flags which I don't understand so skip
-        # the next eight words.
+        # the next six words.
         if self.base: i = i + 0x18
 
         # Some extra colour related flag words are found here.
@@ -2364,6 +2364,8 @@ class Style(Common):
 
             # The underline/strikeout colour
             self.strikeout_colour = self.word2rgb(self.read_word(i))
+            
+            # [Shouldn't this move the pointer onwards.]
 
 
         # Cheat: for the base style, there are flags which I don't understand so skip
