@@ -176,8 +176,11 @@ class Common:
 
         """function = convert(units = 'pt')
         
-        Return a function or method suitable for converting Impression coordinates to the
-        units specified. The units parameter should be one of "pt", "mpt", "in", "cm", "mm".
+        Return a function or method suitable for converting Impression coordinates to
+        the units specified. The units parameter should be one of the following:
+        
+          "pt", "mpt", "in", "cm", "mm"
+        
         An exception is raised if the units are not recognised.
         """
 
@@ -209,8 +212,8 @@ class Common:
 
         """colour = word2rgb(word)
         
-        Convert a word to RGB representation. The value returned will be an instance of
-        the RGBTColour class.
+        Convert a word to RGB representation. The value returned will be an instance
+        of the RGBTColour class.
         """
         red = (word >> 8) & 0xff
         green = (word >> 16) & 0xff
@@ -285,8 +288,8 @@ class Common:
 
         """integer = read_word(offset)
         
-        Read the four byte, little endian word stored at the specified offset in the object's
-        data area and return it as a signed integer.
+        Read the four byte, little endian word stored at the specified offset in the
+        object's data area and return it as a signed integer.
         """
         
         return self.read_signed_word(self.data[offset:offset+4])
@@ -295,12 +298,12 @@ class Common:
 
         """words = read_word(offset, endings, include = 0)
         
-        Read a sequence of four byte, little endian words beginning at the specified offset
-        in the object's data area and return them as a list of signed integers.
+        Read a sequence of four byte, little endian words beginning at the specified
+        offset in the object's data area and return them as a list of signed integers.
         
-        The sequence will be terminated if an integer matching any of those in the endings
-        list is found. The terminating ending is included in the list of words if the
-        include flag is set.
+        The sequence will be terminated if an integer matching any of those in the
+        endings list is found. The terminating ending is included in the list of
+        words if the include flag is set.
         """
 
         words = []
@@ -324,7 +327,8 @@ class Common:
 
         """number = count_bits(word)
         
-        Count the number of consecutive bits which are set in the word from the lowest upwards.
+        Count the number of consecutive bits which are set in the word from the
+        lowest upwards.
         """
 
         word = long(word)
@@ -358,12 +362,13 @@ class RGBTColour(Colour):
     
     colour = RGBTColour(red, green, blue, trans)
     
-    A class which is used to represent the way colours are stored in Impression documents.
+    A class which is used to represent the way colours are stored in Impression
+    documents.
     
     Red, green and blue values should be between zero and 255 inclusive.
     
-    The transparent value is effectively a boolean value since only transparent and opaque
-    colours are supported. 
+    The transparent value is effectively a boolean value since only transparent
+    and opaque colours are supported. 
     """
 
     def __init__(self, red, green, blue, trans):
@@ -446,7 +451,7 @@ class Page(Common):
     The data parameter is a string containing the binary page data from the Impression
     document. The addr parameter is a tuple; the first element of which is the address
     of the data within the original document, the second is the name of the file from
-    which the data originated.  
+    which the data originated.
     """
 
     def __init__(self, data, addr):
@@ -575,7 +580,7 @@ class MasterPage(Page):
     The data parameter is a string containing the binary page data from the Impression
     document. The addr parameter is a tuple; the first element of which is the address
     of the data within the original document, the second is the name of the file from
-    which the data originated.  
+    which the data originated.
     """
 
     def __repr__(self):
@@ -598,7 +603,7 @@ class ChapterPage(Page):
     The data parameter is a string containing the binary page data from the Impression
     document. The addr parameter is a tuple; the first element of which is the address
     of the data within the original document, the second is the name of the file from
-    which the data originated.  
+    which the data originated.
     """
 
     def __repr__(self):
@@ -620,12 +625,12 @@ class Frame(Common):
     A class describing page layout frames in an Impression document.
     
     The frame data is supplied as a string containing the binary frame data from the
-    Impression document. The data_type is provided by the instantiating object as read
-    from the page descriptions. The belongs_to parameter is the page in which this
-    frame is used.
+    Impression document. The data_type is provided by the instantiating object as
+    read from the page descriptions. The belongs_to parameter is the page in which
+    this frame is used.
     
     The document version is obtained from the original document and is used to
-    control how the frame data is interpreted. 
+    control how the frame data is interpreted.
     """
 
     def __init__(self, data, data_type, belongs_to, document_version):
@@ -963,7 +968,7 @@ class TextSetup(Common):
     The data parameter is a string containing the binary page data from the Impression
     document. The addr parameter is a tuple; the first element of which is the address
     of the data within the original document, the second is the name of the file from
-    which the data originated.  
+    which the data originated.
     """
 
     def __init__(self, data, addr):
@@ -1031,7 +1036,7 @@ class Text(Common):
     
     The addr parameter is a tuple; the first element of which is the address of the
     data within the original document, the second is the name of the file from
-    which the data originated.  
+    which the data originated.
     
     The first_line and trailing flags actually specify whether the line is a leading
     or trailing line in a paragraph and have usually been interpreted from the
@@ -1433,14 +1438,15 @@ class Style(Common):
 
         """class = create_class()
         
-        Create a new class from an instance of this class with all the attributes which were
-        interpreted from the style definition filled in as default values.
+        Create a new class from an instance of this class with all the attributes which
+        were interpreted from the style definition filled in as default values.
         
-        This scheme is useful when extracting style information from documents as it allows
-        styles to be layered by deriving a subclass from the existing style and the new style
-        to be applied. For example:
+        This scheme is useful when extracting style information from documents as it
+        allows styles to be layered by deriving a subclass from the existing style and
+        the new style to be applied. For example:
         
-        # The new style attributes should override the old ones (left to right inheritance lookup).
+        # The new style attributes should override the old ones (left to right inheritance
+        # lookup).
         
             class TextStyle(new_style, current_style):
         
@@ -2417,10 +2423,10 @@ class Border(Common):
     
     A container for border data, which usually takes the form of a Drawfile.
     
-    The data parameter is a string containing the binary page data from the Impression
-    document. The addr parameter is a tuple; the first element of which is the address
-    of the data within the original document, the second is the name of the file from
-    which the data originated.
+    The data parameter is a string containing the binary page data from the
+    Impression document. The addr parameter is a tuple; the first element of
+    which is the address of the data within the original document, the second
+    is the name of the file from which the data originated.
     """
 
     def __init__(self, data, addr):
@@ -2448,17 +2454,18 @@ class UnknownPiece(Common):
     
     piece = UnknownPiece(start, end, data, addr)
     
-    A placeholder for unknown blocks of data found in a content area of a document.
-    Ideally, this class should never need to be used, but is employed as a means of
-    storing pieces of content which are not understood by the author.
+    A placeholder for unknown blocks of data found in a content area of a
+    document. Ideally, this class should never need to be used, but is employed
+    as a means of storing pieces of content which are not understood by the
+    author.
     
-    The start and end parameters are integers representing the words found at the
-    beginning and end of the block of data.
+    The start and end parameters are integers representing the words found at
+    the beginning and end of the block of data.
     
-    The data parameter is a string containing the binary page data from the Impression
-    document. The addr parameter is a tuple; the first element of which is the address
-    of the data within the original document, the second is the name of the file from
-    which the data originated.
+    The data parameter is a string containing the binary page data from the
+    Impression document. The addr parameter is a tuple; the first element of
+    which is the address of the data within the original document, the second
+    is the name of the file from which the data originated.
     """
 
     def __init__(self, start, end, data, addr):
@@ -2483,28 +2490,28 @@ class Content(Common):
     
     content = Content(data, start, addr, strict = 1)
     
-    A class to represent a content area found in an Impression document. This class
-    is usually instantiated by a ContentCollection object.
+    A class to represent a content area found in an Impression document. This
+    class is usually instantiated by a ContentCollection object.
     
-    The data parameter is a string containing the binary page data from the Impression
-    document.
+    The data parameter is a string containing the binary page data from the
+    Impression document.
     
-    The addr parameter is a tuple; the first element of which is the address of the
-    data within the original document, the second is the name of the file from which
-    the data originated.
+    The addr parameter is a tuple; the first element of which is the address of
+    the data within the original document, the second is the name of the file
+    from which the data originated.
     
-    The strict flag is used to determine whether blocks in the linked list used in
-    Impression document content areas should be interpreted strictly by their
+    The strict flag is used to determine whether blocks in the linked list used
+    in Impression document content areas should be interpreted strictly by their
     declared lengths or whether, in the case of problems, the end of a bad block
     should be sought. This approach was necessary when attempting to read a
     particular Impression Junior document.
     
-    An instance of this class will attempt to interpret the data provided and, in the
-    case of textual content, create a list containing pieces of content. This is
-    stored in the "pieces" attribute of the object. If the data represents a Drawfile
-    then the "content_type" object attribute will be set to "Draw"; if the data is
-    textual then "content_type" will be set to "Text"; for Artworks illustrations,
-    it will be set to "Artworks".
+    An instance of this class will attempt to interpret the data provided and,
+    in the case of textual content, create a list containing pieces of content.
+    This is stored in the "pieces" attribute of the object. If the data
+    represents a Drawfile then the "content_type" object attribute will be set
+    to "Draw"; if the data is textual then "content_type" will be set to "Text";
+    for Artworks illustrations, it will be set to "Artworks".
     """
 
     def __init__(self, data, start, addr, strict = 1):
@@ -2780,21 +2787,23 @@ class StyleCollection:
 
     """StyleCollection
     
-    style_collection = StyleCollection(filename, offset_list, old_format, document_version)
+    style_collection = StyleCollection(filename, offset_list, old_format,
+                                       document_version)
     
-    A class for managing text styles based on the tables of styles in the original
-    document.
+    A class for managing text styles based on the tables of styles in the
+    original document.
     
     The filename is a string containing the name of the file in which the style
-    information resides. For old format documents, this is the name of the directory
-    which contains the document information.
+    information resides. For old format documents, this is the name of the
+    directory which contains the document information.
     
-    The offset_list is a list of addresses within the file mentioned, created by methods
-    of the main Document class.
+    The offset_list is a list of addresses within the file mentioned, created
+    by methods of the main Document class.
     
-    The old_format flag, when set, specifies that the document is split into a number of
-    files contained in an application directory. The document_version is found from the
-    original document and will be used to determine how the style data is interpreted.
+    The old_format flag, when set, specifies that the document is split into a
+    number of files contained in an application directory. The document_version
+    is found from the original document and will be used to determine how the
+    style data is interpreted.
     """
 
     def __init__(self, filename, offset_list, old_format, document_version):
@@ -2908,24 +2917,28 @@ class PageCollection(Common):
 
     """PageCollection(Common)
     
-    page_collection = PageCollection(filename, page_offsets, PageClass, old_format, document_version)
+    page_collection = PageCollection(filename, page_offsets, PageClass,
+                                     old_format, document_version)
     
-    A container for page definitions from the descriptions found in an Impression document.
-    Actual page objects are supplied on demand rather than being created all at once.
+    A container for page definitions from the descriptions found in an
+    Impression document. Actual page objects are supplied on demand rather than
+    being created all at once.
     
     The filename is a string containing the name of the file in which the style
-    information resides. For old format documents, this is the name of the directory
-    which contains the document information.
+    information resides. For old format documents, this is the name of the
+    directory which contains the document information.
     
-    A list of page offsets is provided from the information found in the original document
-    and specifies the addresses within the file where the page definitions reside.
+    A list of page offsets is provided from the information found in the
+    original document and specifies the addresses within the file where the
+    page definitions reside.
     
-    The PageClass determines which class is used to instantiate page objects within this
-    collection and should be either ChapterPage or MasterPage.
+    The PageClass determines which class is used to instantiate page objects
+    within this collection and should be either ChapterPage or MasterPage.
     
-    The old_format flag, when set, specifies that the document is split into a number of
-    files contained in an application directory. The document_version is found from the
-    original document and will be used to determine how the style data is interpreted.
+    The old_format flag, when set, specifies that the document is split into a
+    number of files contained in an application directory. The document_version
+    is found from the original document and will be used to determine how the
+    style data is interpreted.
     """
 
     def __init__(self, filename, page_offsets, PageClass, old_format, document_version):
@@ -3196,24 +3209,27 @@ class ContentCollection(Common):
     """ContentCollection(Common)
     
     content_collection = ContentCollection(
-        filename, offset_list, start_addr = None, content_index = None, strict = 1
+        filename, offset_list, start_addr = None, content_index = None,
+        strict = 1
         )
     
     A container for document content in an Impression document.
-    Actual content areas are supplied on demand rather than being created all at once.
+    Actual content areas are supplied on demand rather than being created all
+    at once.
     
     The filename is a string containing the name of the file in which the style
-    information resides. For old format documents, this is the name of the directory
-    which contains the document information.
+    information resides. For old format documents, this is the name of the
+    directory which contains the document information.
     
-    A list of offsets to content is provided from the information found in the original
-    document and specifies where in the original document the content areas reside.
-    For old format documents a virtual addressing scheme is used to reference content
-    which will be found in many files inside the document directory.
+    A list of offsets to content is provided from the information found in the
+    original document and specifies where in the original document the content
+    areas reside. For old format documents a virtual addressing scheme is used
+    to reference content which will be found in many files inside the document
+    directory.
     
-    The strict flag determines whether each content area should be interpreted with
-    strict checks on its integrity. This flag is passed to each Content object on its
-    creation for this purpose.
+    The strict flag determines whether each content area should be interpreted
+    with strict checks on its integrity. This flag is passed to each Content
+    object on its creation for this purpose.
     """
 
     def __init__(self, filename, offset_list, content_index = None, strict = 1):
@@ -3602,17 +3618,18 @@ class Document(Common):
 
         """full_path = require_resource(self, path, name, directory, variations = 0)
         
-        Return the full path of a file or directory in the path given with a
-        name which matches the specified value of "name", regardless of the
-        use of upper or lower case text.
-        The "directory" parameter, when non-zero indicates that a directory
-        is required.
+        Return the full path of a file or directory in the path given with a name
+        which matches the specified value of "name", regardless of the use of upper
+        or lower case text.
         
-        The variations flag, when set, allows files and directories to be
-        returned if their names begin with the name given.
+        The "directory" parameter, when non-zero indicates that a directory is
+        required.
         
-        If no matching resource is found then an ImpressionError
-        exception is raised.
+        The variations flag, when set, allows files and directories to be returned
+        if their names begin with the name given.
+        
+        If no matching resource is found then an ImpressionError exception is
+        raised.
         """
         # List the files in that path.
         files = os.listdir(path)
