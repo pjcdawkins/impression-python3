@@ -30,6 +30,11 @@ Reads the document structure of Impression files.
 import os, sys, string, types
 
 
+__author__ = "David Boddie <david@boddie.org.uk>"
+__date__ = "Tue 18th March 2003"
+__version__ = "0.10"
+
+
 class ImpressionError(Exception):
 
     pass
@@ -2765,16 +2770,10 @@ class StyleCollection:
     def __init__(self, filename, offset_list, old_format, document_version):
 
         # Record the file corresponding to the document in which the styles reside.
-        if old_format == 0:
-
-            # New format document: everything in the same file.
-            self.filename = filename
-
-        else:
-
-            # Old style document: content in separate files.
-            self.filename = os.path.join(filename, '!DocData')
-
+        #
+        # For old style documents, this will be a !DocData file.
+        self.filename = filename
+        
         # Record the document version.
         self.document_version = document_version
 
@@ -2902,16 +2901,10 @@ class PageCollection(Common):
     def __init__(self, filename, page_offsets, PageClass, old_format, document_version):
 
         # Record the file corresponding to the document in which the pages reside.
-        if old_format == 0:
-
-            # New format document: everything in the same file.
-            self.filename = filename
-
-        else:
-
-            # Old format document: content in separate files.
-            self.filename = os.path.join(filename, '!DocData')
-
+        #
+        # For old documents, this will refer to a !DocData file.
+        self.filename = filename
+        
         # Record the document version.
         self.document_version = document_version
 
@@ -3442,15 +3435,18 @@ class Document(Common):
         if os.path.isdir(filename):
 
             # Open the !DocData file within the document directory.
-
+            
+            file = self.require_resource(filename, "!DocData", 0, 1)
+            
             try:
-                self.file = open(os.path.join(filename, '!DocData'), 'rb')
+                self.file = open(file, 'rb')
             except IOError:
 
                 raise ImpressionError, \
-                    "Couldn't open the document (!DocData file was missing): %s" % filename
+                    "Couldn't open the document (!DocData file was missing): %s" % file
 
             self.old_format = 1
+            self.docdata = file
 
         else:
 
@@ -3463,6 +3459,7 @@ class Document(Common):
                 raise ImpressionError, "Couldn't open the file %s." % filename
 
             self.old_format = 0
+            self.docdata = filename
 
 
         # Record the filename.
@@ -3567,30 +3564,41 @@ class Document(Common):
         # Close the file.
         self.file.close()
 
-    def require_resource(self, path, name, directory):
+    def require_resource(self, path, name, directory, variations = 0):
 
-        """full_path = require_resource(self, path, name, directory)
+        """full_path = require_resource(self, path, name, directory, variations = 0)
         \r
         \rReturn the full path of a file or directory in the path given with a
         \rname which matches the specified value of "name", regardless of the
         \ruse of upper or lower case text.
         \rThe "directory" parameter, when non-zero indicates that a directory
-        \ris required. If no matching resource is found then an ImpressionError
+        \ris required.
+        \r
+        \rThe variations flag, when set, allows files and directories to be
+        \rreturned if their names begin with the name given.
+        \r
+        \rIf no matching resource is found then an ImpressionError
         \rexception is raised.
         """
         # List the files in that path.
         files = os.listdir(path)
 
         found = 0
+        length = len(name)
 
         for file in files:
 
-            if string.lower(file) == string.lower(name):
+            if variations == 0 and string.lower(file) == string.lower(name):
 
                 found = 1
                 break
+            
+            elif variations == 1 and string.lower(file)[:length] == string.lower(name):
+            
+                found = 1
+                break
 
-        full_path = os.path.join(path, name)
+        full_path = os.path.join(path, file)
 
         if os.path.exists(full_path) == 0:
 
@@ -3982,7 +3990,7 @@ class Document(Common):
         # i.e. style_offsets[-1] == self.offsets[2]
 
         self.styles = StyleCollection(
-            self.filename, style_offsets, self.old_format, self.version
+            self.docdata, style_offsets, self.old_format, self.version
             )
 
         if self.verbose:
@@ -4243,7 +4251,7 @@ class Document(Common):
 
             # Examine the contents of each directory. There must be a file called
             # "Text" in each.
-            file_path = self.require_resource(res_path, 'Text', 0)
+            file_path = self.require_resource(res_path, 'Text', 0, 1)
 
             # Set the length of the current file.
             current_length = os.path.getsize(file_path)
@@ -4297,8 +4305,20 @@ class Document(Common):
                 if string.lower(file[:5]) == 'story':
 
                     # Enter any objects called "Story" into a dictionary under their number.
+                    file_number = file[5:]
+                    
+                    # Remove any trailing filetype information, if found.
+                    
+                    for punct in (".", ","):
+                    
+                        at = string.find(file_number, punct)
+                        
+                        if at != -1:
+                        
+                            file_number = file_number[:at]
+                    
                     try:
-                        pictures[int(file[5:])] = os.path.join(res_path, file)
+                        pictures[int(file_number)] = os.path.join(res_path, file)
                     except ValueError:
 
                         raise ImpressionError, 'Unknown form for picture file: %s' % \
@@ -4462,9 +4482,13 @@ class Document(Common):
 
                     # The whole file maps into the virtual addressing scheme.
                     start, end = addr, addr + element[2]
+                    
+                    # Find the Story file.
+                    file = self.require_resource(chapter, 'Story%i' % element[1], 0, 1)
+                    
                     self.content_index[ (start, end) ] = \
                     (
-                        os.path.join(chapter, 'Story%i' % element[1]), 0, element[2]
+                        file, 0, element[2]
                     )
 
                     addr = addr + element[2]
@@ -4480,9 +4504,13 @@ class Document(Common):
 
                     # Create a mapping between the range corresponding to the length of the data
                     # and the file addresses of the range.
+                    
+                    # Find the Text file.
+                    file = self.require_resource(chapter, 'Text', 0, 1)
+                    
                     self.content_index[ (start, end) ] = \
                     (
-                        os.path.join(chapter, 'Text'), start_addr, end_addr
+                        file, start_addr, end_addr
                     )
 
                     addr = addr + (end_addr - start_addr)
@@ -4580,7 +4608,7 @@ class Document(Common):
         page_offsets = self.construct_page_offsets(start_addr, end_addr)
 
         self.master_pages = PageCollection(
-            self.filename, page_offsets, MasterPage, self.old_format, self.version
+            self.docdata, page_offsets, MasterPage, self.old_format, self.version
             )
 
     def read_chapter_pages_table(self):
@@ -4601,7 +4629,7 @@ class Document(Common):
         page_offsets = self.construct_page_offsets(start_addr, end_addr)
 
         self.chapter_pages = PageCollection(
-            self.filename, page_offsets, ChapterPage, self.old_format, self.version
+            self.docdata, page_offsets, ChapterPage, self.old_format, self.version
             )
 
     def construct_page_offsets(self, start_addr, end_addr):
@@ -4920,8 +4948,8 @@ def verify(doc):
 
             if hasattr(f, 'content_ref'):
 
-                print 'Page %i, frame %i (%x, %i, %i), content %s' % \
-                    (i, j, f.flags, f.local, f.local_content, f.content_ref)
+                print 'Page %i, frame %i (%x, %i), content %s' % \
+                    (i, j, f.flags, f.local, f.content_ref)
                 print doc.content[f.content_ref]
 
             j = j + 1
