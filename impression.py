@@ -1,6 +1,6 @@
 #! /usr/bin/env python
 
-# impression - a library for reading Computer Concepts Impression files.
+# impression - a library for reading Computer Concepts Impression files
 # 
 # Copyright (c) 2002-2003, David Boddie
 # 
