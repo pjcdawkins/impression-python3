@@ -1888,7 +1888,7 @@ class Style(Common):
 
                 shortcut.append('<Ctrl>')
 
-            if (shortcut_value & 0x20) == 0x10:
+            if (shortcut_value & 0x10) == 0x10:
 
                 shortcut.append('<Shift>')
 
