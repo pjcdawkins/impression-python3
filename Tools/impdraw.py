@@ -7,7 +7,9 @@ Dump the contents of frames in an Impression document into a collection of
 Drawfiles.
 """
 
-import arguments, cStringIO, drawfile, drawtrans, fonts, impression, os, string, sys, types
+import cStringIO, os, string, sys, types
+
+from Impression import *
 
 
 class WriterError(Exception):
@@ -76,7 +78,7 @@ class Text:
         except fonts.FontError:
 
             # It would be useful to introduce a fallback option to cover this situation.
-            raise
+            print "Warning: No support for fonts."
 
     def width(self):
 
@@ -1832,7 +1834,7 @@ if __name__ == '__main__':
     # Check the arguments.
     if len(sys.argv) < 3:
 
-        print 'Usage: dumpdraw.py [-b <begin at page>] [-e <end at page>] [--outline] ' + \
+        print 'Usage: impdraw.py [-b <begin at page>] [-e <end at page>] [--outline] ' + \
             '[--lenient] [--show-all-pictures] <Impression file> <Output directory>'
         sys.exit()
 
