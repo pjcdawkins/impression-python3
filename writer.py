@@ -181,7 +181,7 @@ class Line:
 
             # Otherwise, use the paragraph alignment.
             align_style = para_align[0] # [-1]
-
+        
         # Check whether the margins are explicitly given.
         if self.left_margin is not None:
 
