@@ -254,3 +254,21 @@ if sys.platform == 'RISCOS':
             else:
                 swi.swi('Font_Paint', 'isiii', self.h, text,
                     0x310, x, y)
+
+else:
+
+    class Font:
+    
+        def __init__(self, name, x_size, y_size):
+
+            # Find the relevant font and obtain a font handle
+            # Sizes are in millipoints
+            self.x_size = x_size
+            self.y_size = y_size
+        
+        def string_width(self, s):
+            """width = string_width(string)
+            Return the width in millipoints this string would have if it
+            were displayed using this font object.
+            """
+            return len(s) * self.x_size
