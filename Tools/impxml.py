@@ -10,6 +10,7 @@ import os, string, sys, types
 from xml.dom import minidom
 
 from Impression import *
+from cmdsyntax import Syntax
 
 
 class WriterError(Exception):
@@ -60,7 +61,8 @@ class Text:
 
         except fonts.FontError:
 
-            # It would be useful to introduce a fallback option to cover this situation.
+            # It would be useful to introduce a fallback option to cover this
+            # situation.
             print "Warning: No support for fonts."
 
     def width(self):
@@ -110,7 +112,8 @@ class Line:
         # Store text objects in a list.
         self.text_list = []
 
-        # Margins are initially undefined and can be specified by commands in the text.
+        # Margins are initially undefined and can be specified by commands in
+        # the text.
         self.left_margin = None
         self.right_margin = None
 
@@ -126,12 +129,13 @@ class Line:
     def write_line(self, document, group, writer, page_height, baseline,
                    first_line, trailing):
 
-        # Read the text styles, establishing the alignment of the text based on the
-        # rules that
+        # Read the text styles, establishing the alignment of the text based
+        # on the rules that
         # 
         # - paragraph styles override non-paragraph styles
         # - earlier non-paragraph styles override later ones
-        # - later paragraph styles override earlier ones (maybe the other way round).
+        # - later paragraph styles override earlier ones (maybe the other way
+        #   round).
 
         para_align = []
         non_para_align = []
@@ -154,7 +158,8 @@ class Line:
 
             if non_para_align != []:
 
-                # If no paragraph styles were used then use the non-paragraph style alignment.
+                # If no paragraph styles were used then use the non-paragraph
+                # style alignment.
                 align_style = non_para_align[0]
 
             else:
@@ -766,12 +771,15 @@ class XMLWriter(Writer):
 
             # Border styles
 
-            border_objects = self.write_borders(doc, page, frame)
-
             # Add the border objects to the frame.
-            for border in border_objects:
+            for edge, number in frame.borders:
             
-                frame_element.appendChild(border_object)
+                if number != 0xff:
+                
+                    border = doc.createElement("border")
+                    border.setAttribute("edge", edge)
+                    border.setAttribute("number", number)
+                    frame_element.appendChild(border)
             
             if hasattr(frame, 'content_ref'):
 
@@ -1331,427 +1339,54 @@ class XMLWriter(Writer):
             return s
 
 
-    # Define the types of Draw object which can be rendered in a border.
-    drawfile_render = \
-    (
-        drawfile.text, drawfile.path, drawfile.sprite, drawfile.group
-    )
-
-    def write_borders(self, document, page, frame, frame_bbox, coords):
-
-        # Determine which borders are present.
-
-        corners = {'top left': {}, 'top right': {}, 'bottom left': {}, 'bottom right': {}}
-        borders_used = {}
-
-        # The actual border number is one greater than the number given but the number
-        # is effectively an offset into the document's border list. However, offsets
-        # 1-10 (offsets 0-9) are usually not declared and are internal to Impression.
-        # Border 11 (offset 10) is usually found as the first border in documents.
-
-        objects = []
-
-        for border, number in frame.borders.items():
-
-            if border == 'top' and number != 0xff:
-
-                if borders_used.has_key(number):
-
-                    edge, corner = borders_used[number]
-
-                else:
-
-                    edge, corner = self.find_border(number)
-
-                    borders_used[number] = (edge, corner)
-
-                if corner is not None:
-
-                    if number not in corners['top left'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['top left'][number] = corner
-
-                    if number not in corners['top right'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['top right'][number] = corner
-
-                if edge is not None and (edge.y2 > edge.y1):
-
-                    # Ensure that the bounding box only encompasses the points and does not
-                    # include space due to line widths.
-                    edge = drawtrans.stretch(edge, (1, 1), copy_object = 1)
-
-                    # Determine the stretch factor in advance.
-                    stretch = (1, float(coords[2] - coords[0]) / (edge.y2 - edge.y1))
-
-                    # Stretch the edge piece.
-                    edge = drawtrans.stretch(edge, stretch, copy_object = 1)
-    
-                    # Rotate the edge piece.
-                    drawtrans.rotate(edge, 270)
-    
-                    # Translate the edge piece to align its lower side with the top side of the
-                    # inner frame.
-                    drawtrans.translate(
-                        edge, (coords[0] - edge.x1, coords[3] - edge.y1)
-                        )
-
-                    # Add the object to the list of border objects to be added to the output.
-                    objects.append(edge)
-
-            elif border == 'left' and number != 0xff:
-
-                if borders_used.has_key(number):
-
-                    edge, corner = borders_used[number]
-
-                else:
-
-                    edge, corner = self.find_border(number)
-
-                    borders_used[number] = (edge, corner)
-
-                if corner is not None:
-
-                    if number not in corners['top left'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['top left'][number] = corner
-
-                    if number not in corners['bottom left'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['bottom left'][number] = corner
-
-                if edge is not None and (edge.y2 > edge.y1):
-
-                    # Ensure that the bounding box only encompasses the points and does not
-                    # include space due to line widths.
-                    edge = drawtrans.stretch(edge, (1, 1), copy_object = 1)
-
-                    # Determine the stretch factor in advance.
-                    stretch = (1, float(coords[3] - coords[1]) / (edge.y2 - edge.y1))
-
-                    # Stretch the edge piece.
-                    edge = drawtrans.stretch(edge, stretch, copy_object = 1)
-    
-                    # Translate the edge piece.
-                    drawtrans.translate(
-                        edge, (coords[0] - edge.x2, coords[1] - edge.y1)
-                        )
-
-                    # Add the object to the list of border objects to be added to the output.
-                    objects.append(edge)
-
-            elif border == 'bottom' and number != 0xff:
-
-                if borders_used.has_key(number):
-
-                    edge, corner = borders_used[number]
-
-                else:
-
-                    edge, corner = self.find_border(number)
-
-                    borders_used[number] = (edge, corner)
-
-                if corner is not None:
-
-                    if number not in corners['bottom right'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['bottom right'][number] = corner
-
-                    if number not in corners['bottom left'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['bottom left'][number] = corner
-
-                if edge is not None and (edge.y2 > edge.y1):
-
-                    # Ensure that the bounding box only encompasses the points and does not
-                    # include space due to line widths.
-                    edge = drawtrans.stretch(edge, (1, 1), copy_object = 1)
-
-                    # Determine the stretch factor in advance.
-                    stretch = (1, float(coords[2] - coords[0]) / (edge.y2 - edge.y1))
-
-                    # Stretch the edge piece.
-                    edge = drawtrans.stretch(edge, stretch, copy_object = 1)
-    
-                    # Rotate the edge piece.
-                    drawtrans.rotate(edge, 90)
-    
-                    # Translate the edge piece.
-                    drawtrans.translate(
-                        edge, (coords[0] - edge.x1, coords[1] - edge.y2)
-                        )
-
-                    # Add the object to the list of border objects to be added to the output.
-                    objects.append(edge)
-
-            elif border == 'right' and number != 0xff:
-
-                if borders_used.has_key(number):
-
-                    edge, corner = borders_used[number]
-
-                else:
-
-                    edge, corner = self.find_border(number)
-
-                    borders_used[number] = (edge, corner)
-
-                if corner is not None:
-
-                    if number not in corners['bottom right'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['bottom right'][number] = corner
-
-                    if number not in corners['top right'].keys():
-
-                        # Add the border number to the corner dictionary to avoid duplication.
-                        corners['top right'][number] = corner
-
-                if edge is not None and (edge.y2 > edge.y1):
-
-                    # Ensure that the bounding box only encompasses the points and does not
-                    # include space due to line widths.
-                    edge = drawtrans.stretch(edge, (1, 1), copy_object = 1)
-
-                    # Determine the stretch factor in advance.
-                    stretch = (1, float(coords[3] - coords[1]) / (edge.y2 - edge.y1))
-
-                    # Stretch the edge piece.
-                    edge = drawtrans.stretch(edge, stretch, copy_object = 1)
-    
-                    # Rotate the edge piece.
-                    drawtrans.rotate(edge, 180)
-    
-                    # Translate the edge piece.
-                    drawtrans.translate(
-                        edge, (coords[2] - edge.x1, coords[1] - edge.y1)
-                        )
-
-                    # Add the object to the list of border objects to be added to the output.
-                    objects.append(edge)
-
-        # Place all the corner pieces to be rendered.
-
-        for piece in corners['top left'].values():
-
-            # Copy the corner piece and position it so that the bottom right corner
-            # coincides with the top left corner of the inner frame.
-            corner = drawtrans.translate(
-                piece, ( coords[0] - piece.x2, coords[3] -piece.y1 ),
-                copy_object = 1
-                )
-
-            # Add the object to the list to be rendered.
-            objects.append(corner)
-
-        for piece in corners['top right'].values():
-
-            # Copy the corner piece and rotate it about its lower left point.
-            corner = drawtrans.rotate(piece, 270, copy_object = 1)
-
-            # Position the second corner piece so that the bottom left corner of it
-            # coincides with the top right corner of the inner frame.
-            drawtrans.translate(
-                corner, ( coords[2] - corner.x1, coords[3] - corner.y1 )
-                )
-
-            # Add the object to the list to be rendered.
-            objects.append(corner)
-
-        for piece in corners['bottom left'].values():
-
-            # Copy the corner piece and rotate it about its lower left point.
-            corner = drawtrans.rotate(piece, 90, copy_object = 1)
-
-            # Position the second corner piece.
-            drawtrans.translate(
-                corner, ( coords[0] - corner.x2, coords[1] - corner.y2 )
-                )
-
-            # Add the object to the list to be rendered.
-            objects.append(corner)
-
-        for piece in corners['bottom right'].values():
-
-            # Copy the corner piece and rotate it about its lower left point.
-            corner = drawtrans.rotate(piece, 180, copy_object = 1)
-            
-            # Copy the corner piece and position it.
-            drawtrans.translate(
-                corner, ( coords[2] - corner.x1, coords[1] - corner.y2 )
-                )
-
-            # Add the object to the list to be rendered.
-            objects.append(corner)
-
-
-        # Recolour the objects, if necessary.
-        if hasattr(frame, 'border_colour') and (frame.border_colour.trans == 0):
-
-            colour = (
-                0,
-                frame.border_colour.red,
-                frame.border_colour.green,
-                frame.border_colour.blue
-                )
-
-            for object in objects:
-
-                drawtrans.recolour(object, colour)
-
-
-        if objects != []:
-
-            # Return a group object to be rendered.
-            group = drawfile.group()
-            group.objects = objects
-            group.name = 'Frame borders'
-
-            group.x1, group.y1, group.x2, group.y2 = drawtrans.find_bbox(group.objects)
-
-            objects = [group]
-
-        # Return the objects list, whether empty or containing a group object.
-        return objects        
-
-    def find_border(self, number):
-
-        if number <= 9:
-
-            # Internal Impression border: use a substitute.
-            edge, corner = self.create_default_border_pieces(number)
-
-        else:
-
-            # Try to find the border in the file.
-            try:
-                border = self.document.borders[number - 10]
-
-            except ImpressionError:
-
-                border = None
-
-            if border is not None:
-
-                # Create/extract the pieces to use for the edge and corners.
-                edge, corner = self.create_border_pieces(border)
-
-        # Return the pieces found.
-        return edge, corner
-
-    def create_border_pieces(self, border):
-
-        # Create a Drawfile from the border data.
-        f = cStringIO.StringIO(border.data)
-        d = drawfile.drawfile(f)
-
-        # Extract the first two rendered objects in the Drawfile.
-        objects = []
-        for obj in d.objects:
-
-            if obj.__class__ in self.drawfile_render:
-
-                # Add this to the list of objects to use.
-                objects.append(obj)
-
-                if len(objects) == 2: break
-
-        # Return the pieces to use for the edges and corners of the border.
-        return objects
-
-    def create_default_border_pieces(self, number):
-
-        # Create a default border piece depending on the border number.
-        edge = drawfile.path()
-        edge.outline = (0, 0, 0, 0)
-        edge.fill = (255, 255, 255, 255)
-        edge.path = [('move', (0, 0)), ('draw', (0, 100)), ('end',)]
-        edge.x1, edge.y1 = 0, 0
-        edge.x2, edge.y2 = 0, 100
-
-        #corner = drawfile.path()
-        #corner.outline = (255, 255, 255, 255)
-        #corner.path = [('move', (0, 0)), ('end',)]
-        corner = None
-
-        return edge, corner
-
-
-
 if __name__ == '__main__':
 
+    syntax = (
+        "[-b <begin at page>] [-e <end at page>] [--outline] "
+        "[--lenient] [--show-all-pictures] <Impression file> "
+        "<Output directory>"
+        )
+    
+    syntax_obj = Syntax(syntax)
+    
     # Check the arguments.
-    if len(sys.argv) < 3:
+    matches = syntax_obj.get_args(sys.argv[1:])
+    
+    if len(matches) != 1:
 
-        print 'Usage: impxml.py [-b <begin at page>] [-e <end at page>] [--outline] ' + \
-            '[--lenient] [--show-all-pictures] <Impression file> <Output directory>'
-        sys.exit()
-
-    argv = sys.argv[1:]
-
+        sys.stderr.write('Usage: impxml.py %s\n' % syntax)
+        sys.exit(1)
+    
+    match = matches[0]
+    
     # Look for beginning and ending pages.
-    begin, args = arguments.find_switch(argv, '-b', 1)
-
-    if begin is not None:
+    if match.has_key("begin at page"):
 
         try:
-            begin_page = int(args)
+            begin_page = int(match["begin at page"])
         except ValueError:
             print '%s is not a valid beginning page number.' % args
             sys.exit()
-
-        argv = arguments.remove_switch(argv, '-b', 1)
 
     else:
 
         begin_page = 0
 
-    end, args = arguments.find_switch(argv, '-e', 1)
-
-    if end is not None:
+    if match.has_key("end at page"):
 
         try:
-            end_page = int(args)
+            end_page = int(match["end at page"])
         except ValueError:
             print '%s is not a valid ending page number.' % args
             sys.exit()
-
-        argv = arguments.remove_switch(argv, '-e', 1)
 
     else:
 
         end_page = -1
 
-    outline, args = arguments.find_switch(argv, '--outline', 0)
-
-    if outline is not None:
-
-        argv = arguments.remove_switch(argv, '--outline', 0)
-
-    lenient, args = arguments.find_switch(argv, '--lenient', 0)
-
-    if lenient is not None:
-
-        argv = arguments.remove_switch(argv, '--lenient', 0)
-
-    show_all_pictures, args = arguments.find_switch(argv, '--show-all-pictures', 0)
-
-    if show_all_pictures is not None:
-
-        argv = arguments.remove_switch(argv, '--show-all-pictures', 0)
-
     # Read the input file and output directory details.
-    infile = argv[0]
-    outdir = argv[1]
+    infile = match["Impression file"]
+    outdir = match["Output directory"]
 
     # Check that the output directory exists.
 
@@ -1768,9 +1403,9 @@ if __name__ == '__main__':
     # Instantiate a writer object.
     try:
 
-        writer = DrawWriter(
-            infile, outdir, begin_page, end_page, outline != None, lenient == None,
-            show_all_pictures != None
+        writer = XmlWriter(
+            infile, outdir, begin_page, end_page, match.has_key("outline"),
+            match.has_key("lenient"), match.has_key("show-all-pictures")
             )
 
     except WriterError:
