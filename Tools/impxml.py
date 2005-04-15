@@ -126,8 +126,8 @@ class Line:
         self.text_list.append(word)
         self.empty = 0
 
-    def write_line(self, document, group, writer, page_height, baseline,
-                   first_line, trailing):
+    def write_line(self, document, frame_element, writer, page_height,
+                   baseline, first_line, trailing):
 
         # Read the text styles, establishing the alignment of the text based
         # on the rules that
@@ -329,18 +329,14 @@ class Line:
         # Impression uses page coordinates in the region y <= 0 whereas
         # Draw uses y >= 0. The coordinates need to be translated upwards
         # by the page height and converted to Drawfile units.
-        draw_coords = impression_to_draw(
-            [ self.x1, self.y1, self.x2, self.y2 ], page_height
-            )
 
-        # Create a new group to represent the line.
-        line_group = drawfile.group()
+        # Create a new element to represent the line.
+        line_element = document.createElement("line")
 
-        line_group.x1 = draw_coords[0]
-        line_group.y1 = draw_coords[1]
-        line_group.x2 = draw_coords[2]
-        line_group.y2 = draw_coords[3]
-        line_group.name = 'Line group'
+        line_element.setAttribute("x1", str(self.x1))
+        line_element.setAttribute("y1", str(self.y1))
+        line_element.setAttribute("x2", str(self.x2))
+        line_element.setAttribute("y2", str(self.y2))
 
         # Add the items in the text list to the line group.
 
@@ -348,99 +344,93 @@ class Line:
 
             if isinstance(item, Text):
 
-                text = drawfile.text()
-                text.text = item.text
+                text_element = document.createElement("text")
+                text_element.appendChild(document.createTextNode(item.text))
                 coords = [ item.x, item.y1, item.x + item.width(), item.y2 ]
 
-                text.x1, text.y1, text.x2, text.y2 = \
-                    impression_to_draw(coords, page_height)
+                x1, y1, x2, y2 = coords
+                text_element.setAttribute("x1", str(x1))
+                text_element.setAttribute("y1", str(y1))
+                text_element.setAttribute("x2", str(x2))
+                text_element.setAttribute("y2", str(y2))
 
                 # Instances of the Writer class contain the fonts used.
-                text.style = writer.fonts.index(item.style.font_name) + 1
-                text.size = map(int,
-                    [ item.font_width * drawfile.units_per_point / 1000.0,
-                      item.font_height * drawfile.units_per_point / 1000.0 ]
-                    )
+                text_element.setAttribute("style", item.style.font_name)
+                text_element.setAttribute("width", str(item.font_width))
+                text_element.setAttribute("height", str(item.font_height))
+                
+                text_element.setAttribute("baseline_x", str(x1))
+                text_element.setAttribute("baseline_y", str(y1))
+                
+                if hasattr(item.style, "background_colour"):
+                
+                    text_element.setAttribute(
+                        "background", "#%02x%02x%02x" % (
+                        item.style.background_colour.red,
+                        item.style.background_colour.green,
+                        item.style.background_colour.blue
+                        ))
 
-                text.baseline = [text.x1, text.y1]
-
-                text.foreground = ( 0,
+                text_element.setAttribute(
+                    "foreground", "#%02x%02x%02x" % (
                     item.style.foreground_colour.red,
                     item.style.foreground_colour.green,
                     item.style.foreground_colour.blue
-                    )
-
-                text.foreground = ( 0,
-                    item.style.foreground_colour.red,
-                    item.style.foreground_colour.green,
-                    item.style.foreground_colour.blue
-                    )
-
+                    ))
+                
                 # Add the text object to the line group.
-                line_group.objects.append(text)
+                line_element.appendChild(text_element)
 
                 # Add underline and strikeout where relevant.
 
                 # Strikeout
                 if item.style.strikeout:
 
-                    strike = drawfile.path()
-                    strike_y = int((text.y1 + text.y2) / 2)
-                    strike.path = \
-                    [
-                        ('move', (text.x1, strike_y)),
-                        ('draw', (text.x2, strike_y)),
-                        ('end',)
-                    ]
-
+                    strike_element = document.createElement("strikeout")
+                    strike_y = int((y1 + y2) / 2)
+                    strike_element.setAttribute("x1", str(x1))
+                    strike_element.setAttribute("x2", str(x2))
+                    strike_element.setAttribute("y", str(strike_y))
+                    
                     colour = item.style.strikeout_colour
-                    strike.outline = (0, colour.red, colour.green, colour.blue)
-                    strike.fill = (255, 255, 255, 255)
-                    strike.x1 = text.x1
-                    strike.y1 = strike_y
-                    strike.x2 = text.x2
-                    strike.y2 = strike_y
-
-                    line_group.objects.append(strike)
-
+                    strike_element.setAttribute(
+                        "outline", "#%02x%02x%02x" % (
+                            colour.red, colour.green, colour.blue
+                        ))
+                    
+                    line_element.appendChild(strike_element)
+                
                 # Underline
                 if item.style.underline > 0:
 
-                    underline = drawfile.path()
-                    underline_y = line_group.y1 - int(
-                        (item.font_height * (item.style.underline_offset / 100.0)) * \
-                        drawfile.units_per_point / 1000.0
+                    underline_element = document.createElement("underline")
+                    underline_y = y1 - (
+                        (item.font_height * (item.style.underline_offset / 100.0))
                         )
-
-                    underline.path = \
-                    [
-                        ('move', (text.x1, underline_y)),
-                        ('draw', (text.x2, underline_y)),
-                        ('end',)
-                    ]
-
+                    
+                    underline_element.setAttribute("x1", str(x1))
+                    underline_element.setAttribute("x2", str(x2))
+                    underline_element.setAttribute("y", str(underline_y))
+                    
                     # Same colour as for strikeout.
                     colour = item.style.strikeout_colour
-                    underline.outline = (0, colour.red, colour.green, colour.blue)
-                    underline.fill = (255, 255, 255, 255)
-                    underline.width = int(
-                        (item.font_height * (item.style.underline_size / 100.0)) * \
-                        drawfile.units_per_point / 1000.0
-                        )
-                    underline.x1 = text.x1
-                    underline.y1 = underline_y
-                    underline.x2 = text.x2
-                    underline.y2 = underline_y
+                    underline_element.setAttribute(
+                        "outline", "#%02x%02x%02x" % (
+                            colour.red, colour.green, colour.blue
+                        ))
+                    underline_element.setAttribute(
+                        "width", str(
+                        (item.font_height * (item.style.underline_size / 100.0))
+                        ))
 
-                    line_group.objects.append(underline)
+                    line_element.appendChild(underline_element)
 
         # Add horizontal rule-offs where relevant.
 
         if align_style.rule_off_below or align_style.rule_off_above:
         
-            # Read any rule-off margins and convert them to Draw units.
-            left_end = line_group.x1 + \
-                int(align_style.left_rule_off_margin * drawfile.units_per_point / 1000.0)
+            # Read any rule-off margins.
+            left_end = self.x1 + align_style.left_rule_off_margin
 
             right_end = align_style.right_rule_off_margin
 
@@ -448,107 +438,88 @@ class Line:
 
                 # Negative right margin offsets indicate measurement from the right hand side
                 # of the frame.
-                right_end = line_group.x2 + int(right_end * drawfile.units_per_point / 1000.0)
+                right_end = self.x2 + right_end
 
             else:
 
                 # Positive right margin offsets indicate measurement from the left hand side
                 # of the frame.
-                right_end = line_group.x1 + int(right_end * drawfile.units_per_point / 1000.0)
+                right_end = self.x1 + right_end
 
         # Below the text
         if align_style.rule_off_below == 1 and trailing == 1:
 
-            rule_off = drawfile.path()
-            rule_off_y = line_group.y1 - int(
-                align_style.rule_off_below_offset * drawfile.units_per_point / 1000.0
-                )
-            rule_off.path = \
-            [
-                ('move', (left_end, rule_off_y)),
-                ('draw', (right_end, rule_off_y)),
-                ('end',)
-            ]
-
+            rule_off_element = document.createElement("rule")
+            rule_off_y = self.y1 - align_style.rule_off_below_offset
+            rule_off_element.setAttribute("x1", str(left_end))
+            rule_off_element.setAttribute("x2", str(right_end))
+            rule_off_element.setAttribute("y", str(rule_off_y))
+            
             colour = align_style.rule_off_colour
-            rule_off.outline = (0, colour.red, colour.green, colour.blue)
-            rule_off.fill = (255, 255, 255, 255)
-            rule_off.width = int(
-                align_style.rule_off_thickness * drawfile.units_per_point / 1000.0
+            rule_off_element.setAttribute(
+                "outline", "#%02x%02x%02x" % (
+                    colour.red, colour.green, colour.blue
+                ))
+            rule_off_element.setAttribute(
+                "width", str(align_style.rule_off_thickness)
                 )
-            rule_off.x1 = line_group.x1
-            rule_off.y1 = rule_off_y
-            rule_off.x2 = line_group.x2
-            rule_off.y2 = rule_off_y
 
-            line_group.objects.append(rule_off)
+            line_element.appendChild(rule_off_element)
 
         # Above the text
         if align_style.rule_off_above == 1 and first_line == 1:
 
-            rule_off = drawfile.path()
-            rule_off_y = line_group.y2 + int(
-                align_style.rule_off_above_offset * drawfile.units_per_point / 1000.0
+            rule_off_element = document.createElement("rule")
+            rule_off_y = self.y2 + (
+                align_style.rule_off_above_offset
                 )
-            rule_off.path = \
-            [
-                ('move', (left_end, rule_off_y)),
-                ('draw', (right_end, rule_off_y)),
-                ('end',)
-            ]
-
+            rule_off_element.setAttribute("x1", str(left_end))
+            rule_off_element.setAttribute("x2", str(right_end))
+            rule_off_element.setAttribute("y", str(rule_off_y))
+            
             colour = align_style.rule_off_colour
-            rule_off.outline = (0, colour.red, colour.green, colour.blue)
-            rule_off.fill = (255, 255, 255, 255)
-            rule_off.width = int(
-                align_style.rule_off_thickness * drawfile.units_per_point / 1000.0
+            rule_off_element.setAttribute(
+                "outline", "#%02x%02x%02x" % (
+                    colour.red, colour.green, colour.blue
+                ))
+            rule_off_element.setAttribute(
+                "width", str(align_style.rule_off_thickness)
                 )
-            rule_off.x1 = line_group.x1
-            rule_off.y1 = rule_off_y
-            rule_off.x2 = line_group.x2
-            rule_off.y2 = rule_off_y
-
-            line_group.objects.append(rule_off)
+            
+            line_element.appendChild(rule_off_element)
 
         # Vertical rule-offs
 
         if align_style.tab_defns != []:
 
-            # Read the vertical rule-off width and convert it to Draw units.
-            rule_off_width = int(align_style.vertical_rule_off_width * drawfile.units_per_point / 1000.0)
+            # Read the vertical rule-off width.
+            rule_off_width = align_style.vertical_rule_off_width
 
-            # Read the rule-off colour and convert it into a form suitable for a drawfile.path object.
+            # Read the rule-off colour and convert it into a string.
             colour = align_style.rule_off_colour
-            rule_off_outline = (0, colour.red, colour.green, colour.blue)
+            rule_off_outline = "#%02x%02x%02x" % \
+                (colour.red, colour.green, colour.blue)
 
         for position, tab_type in align_style.tab_defns:
 
             if tab_type == 'vertical rule':
 
                 # Create a path for this vertical rule.
-                rule_off = drawfile.path()
+                rule_off_element = document.createElement("rule")
 
-                rule_off_x = line_group.x1 + int(position * drawfile.units_per_point / 1000.0)
+                rule_off_x = self.x1 + position
 
-                rule_off.path = \
-                [
-                    ('move', (rule_off_x, line_group.y2)),
-                    ('draw', (rule_off_x, line_group.y1)),
-                    ('end',)
-                ]
-    
-                rule_off.outline = rule_off_outline
-                rule_off.fill = (255, 255, 255, 255)
-                rule_off.width = rule_off_width
-                rule_off.x1 = rule_off_x
-                rule_off.y1 = line_group.y1
-                rule_off.x2 = rule_off_x
-                rule_off.y2 = line_group.y2
-    
-                line_group.objects.append(rule_off)
-
+                rule_off_element.setAttribute("y1", str(self.y1))
+                rule_off_element.setAttribute("y2", str(self.y2))
+                rule_off_element.setAttribute("x", str(rule_off_x))
+                
+                rule_off_element.setAttribute("outline", str(rule_off_outline))
+                rule_off_element.setAttribute("width", str(rule_off_width))
+                
+                line_element.appendChild(rule_off_element)
+        
         # Add the line group to the parent group.
-        group.objects.append(line_group)
+        frame_element.appendChild(line_element)
 
 
 
@@ -652,14 +623,7 @@ class Writer:
 
 class XMLWriter(Writer):
 
-    def __init__(self, infile, outdir, begin_page, end_page, outline, strict, show_all_pictures):
-
-        # Outline flag: if set then show only an outline (no pictures).
-        self.outline = outline
-
-        # Show all pictures flag: don't discard pictures which fall outside their frame
-        # boundaries.
-        self.show_all_pictures = show_all_pictures
+    def __init__(self, infile, strict):
 
         # Open the Impression document.
         try:
@@ -670,6 +634,15 @@ class XMLWriter(Writer):
 
             raise WriterError, \
                 "Could not read %s - it may be a version I don't understand." % infile
+    
+    def write(self, outdir, begin_page, end_page, outline, show_all_pictures):
+    
+        # Outline flag: if set then show only an outline (no pictures).
+        self.outline = outline
+
+        # Show all pictures flag: don't discard pictures which fall outside their frame
+        # boundaries.
+        self.show_all_pictures = show_all_pictures
 
         # Read all master pages (temporary solution to referencing master pages
         # by name).
@@ -703,10 +676,13 @@ class XMLWriter(Writer):
             # Reset the list of fonts in use.
             self.fonts = []
     
-            # Record any fonts used in the page (incuding the default font).
+            # Record any fonts used in the page (including the default font).
             self.record_font_use()
     
-            self.write_content(outdir + os.sep + format % (page + 1), self.document.chapter_pages[page])
+            self.write_content(
+                outdir + os.sep + format % (page + 1) + os.extsep + "xml",
+                self.document.chapter_pages[page]
+                )
 
 
     def write_content(self, path, page):
@@ -723,39 +699,35 @@ class XMLWriter(Writer):
             return
 
         # Create an XML file for each page.
-        doc = minidom.Document()
+        document = minidom.Document()
 
         # Find the page dimensions (not including the page bleed).
         page_width = page.margins.width() - (2 * page.bleed)
         page_height = page.margins.height() - (2 * page.bleed)
 
         # Give the page a bounding box corresponding to the page dimensions.
-        page_element = doc.createElement("page")
-        page_element.setAttribute("x", 0)
-        page_element.setAttribute("y", 0)
-        page_element.setAttribute("width", page_width)
-        page_element.setAttribute("height", page_height)
+        page_element = document.createElement("page")
+        page_element.setAttribute("x", str(0))
+        page_element.setAttribute("y", str(0))
+        page_element.setAttribute("width", str(page_width))
+        page_element.setAttribute("height", str(page_height))
         
         # Examine each frame.
         for frame in page.frames:
 
             # Write frame information to the document.
-            frame_element = doc.createElement("frame");
+            frame_element = document.createElement("frame");
 
             # Determine the frame's bounding box relative to the page origin.
             frame_bbox = frame.inner_bbox.relative_to(page.origin)
 
             # Employ a nasty hack to avoid dealing with frames off the page
             # (we jump to the next item in the loop).
-            if frame_bbox.xmin > page_width: continue
-            if frame_bbox.xmax < 0: continue
-            if frame_bbox.ymin > 0: continue
-            if frame_bbox.ymax < -page_height: continue
             
-            frame_element.setAttribute("x", frame_bbox.xmin)
-            frame_element.setAttribute("y", frame_bbox.ymin)
-            frame_element.setAttribute("width", frame_bbox.xmax - frame_bbox.xmin)
-            frame_element.setAttribute("height", frame_bbox.ymax - frame_bbox.ymin)
+            frame_element.setAttribute("x", str(frame_bbox.xmin))
+            frame_element.setAttribute("y", str(frame_bbox.ymin))
+            frame_element.setAttribute("width", str(frame_bbox.xmax - frame_bbox.xmin))
+            frame_element.setAttribute("height", str(frame_bbox.ymax - frame_bbox.ymin))
             
             # 00 rr gg bb
             # Frame outline colour
@@ -772,13 +744,13 @@ class XMLWriter(Writer):
             # Border styles
 
             # Add the border objects to the frame.
-            for edge, number in frame.borders:
+            for edge, number in frame.borders.items():
             
                 if number != 0xff:
                 
-                    border = doc.createElement("border")
-                    border.setAttribute("edge", edge)
-                    border.setAttribute("number", number)
+                    border = document.createElement("border")
+                    border.setAttribute("edge", str(edge))
+                    border.setAttribute("number", str(number))
                     frame_element.appendChild(border)
             
             if hasattr(frame, 'content_ref'):
@@ -791,37 +763,32 @@ class XMLWriter(Writer):
                 if (frame.data_type & 0x07) == 3 and self.outline == 0 and \
                     content.content_type == 'Draw':
 
-                    content_objects = self.write_frame_picture(
-                        doc, content, group, page, frame, c
+                    self.write_frame_picture(
+                        document, frame_element, content, page, frame
                         )
 
                 else:
 
-                    content_objects = self.write_frame_text(
-                        doc, content, group, page, page_width,
+                    self.write_frame_text(
+                        document, frame_element, content, page, page_width,
                         page_height, frame, frame_bbox
                         )
-                
-                # Add the contents to the frames children.
-                for content_object in content_objects:
-                
-                    frame_element.appendChild(content_object)
             
             # Add the frame to the page.
-            page.appendChild(frame_element)
+            page_element.appendChild(frame_element)
         
         # Append the page to the document.
-        doc.appendChild(page)
+        document.appendChild(page_element)
         
         # Write the XML file.
-        f.write(doc.toprettyxml(indent = " "))
+        f.write(document.toprettyxml(indent = " "))
         
         # Close the file.
         f.close()
 
 
-    def write_frame_picture(self, document, content, group, page, frame,
-                            coords):
+    def write_frame_picture(self, document, frame_element, content, page,
+                            frame):
 
         # Obtain information about the orientation of the picture within
         # the frame.
@@ -839,23 +806,23 @@ class XMLWriter(Writer):
         # Take the content and transform it.
         picture = document.createElement("picture")
         picture.setAttribute("type", "image/x-drawfile")
-        picture.setAttribute("xscale", frame.x_scale)
-        picture.setAttribute("yscale", frame.y_scale)
-        picture.setAttribute("dx", frame.x_displacement)
-        picture.setAttribute("dy", frame.y_displacement)
-        picture.setAttribute("angle", frame.angle)
+        picture.setAttribute("xscale", str(frame.x_scale))
+        picture.setAttribute("yscale", str(frame.y_scale))
+        picture.setAttribute("dx", str(frame.x_displacement))
+        picture.setAttribute("dy", str(frame.y_displacement))
+        picture.setAttribute("angle", str(frame.angle))
         content = document.createTextNode(content.data)
         picture.appendChild(content)
         
-        return [picture]
+        frame_element.appendChild(picture)
     
     def copy_attribute(self, cl, attr, element, attribute):
     
         if hasattr(cl, attr):
         
-            element.setAttribute(attribute, getattr(cl, attr))
+            element.setAttribute(attribute, str(getattr(cl, attr)))
     
-    def create_style_element(self):
+    def create_style_element(self, document, frame_element):
     
         style_element = document.createElement("style")
         self.copy_attribute(self.current_style, "name",
@@ -943,14 +910,14 @@ class XMLWriter(Writer):
         self.copy_attribute(self.current_style, "right_rule_off_margin",
                             style_element, "rightruleoffmargin")
 
-        if self.current_style.tab_defns != []:
+        if hasattr(self.current_style, "tab_defns"):
 
             tabs_element = document.createElement("tabs")
-            for tab_type, tab_position in tab_defns:
+            for tab_type, tab_position in self.current_style.tab_defns:
 
                 tab_element = document.createElement("tab")
-                tab_element.setAttribute("type", tab_type)
-                tab_element.setAttribute("position", tab_position)
+                tab_element.setAttribute("type", str(tab_type))
+                tab_element.setAttribute("position", str(tab_position))
                 tabs_element.appendChild(tab_element)
 
             style_element.appendChild(tabs_element)
@@ -966,18 +933,16 @@ class XMLWriter(Writer):
         self.copy_attribute(self.current_style, "vertical_rule_off_width",
                             style_element, "verticalruleoffwidth")
 
-        return style_element
+        frame_element.appendChild(style_element)
     
-    def write_frame_text(self, document, content, group, page, page_width,
-                         page_height, frame, frame_bbox):
+    def write_frame_text(self, document, frame_element, content, page,
+                         page_width, page_height, frame, frame_bbox):
 
         # Assume that the frame does not begin with a new paragraph.
         new_para = 0
 
         # Only the first piece uses the first line flag stored in the text.
         first_piece = 1
-
-        elements = []
 
         for piece in content.pieces:
 
@@ -997,7 +962,7 @@ class XMLWriter(Writer):
 
                             self.apply_style(counter, style)
                 
-                elements.append(self.create_style_element())
+                self.create_style_element(document, frame_element)
 
             elif isinstance(piece, impression.Text):
 
@@ -1157,7 +1122,8 @@ class XMLWriter(Writer):
 
                                 # Add the line to the list of objects in the group.
                                 line.write_line(
-                                    group, self, page_height, baseline, first_line, trailing
+                                    document, frame_element, self, page_height,
+                                    baseline, first_line, trailing
                                     )
 
                             # Following text is part of a new paragraph.
@@ -1188,7 +1154,7 @@ class XMLWriter(Writer):
 
                                 self.apply_style(counter, style)
 
-                            elements.append(self.create_style_element())
+                            self.create_style_element(document, frame_element)
 
                         elif i[0] == 'horizontal space':
 
@@ -1237,7 +1203,22 @@ class XMLWriter(Writer):
                 # Add the line to the list of objects in the group, if appropriate.
                 if line.empty == 0:
 
-                    line.write_line(group, self, page_height, baseline, first_line, trailing)
+                    line.write_line(document, frame_element, self, page_height,
+                                    baseline, first_line, trailing)
+
+
+    def record_font_use(self):
+
+        # Determine the font name and size of the text.
+        #font_name = self.read_style_font()
+        font_name = self.current_style.font_name
+        font_size = self.current_style.font_size / 1000.0
+
+        # Check whether this combination already exists.
+        if font_name not in self.fonts:
+
+            # Add the new font style to the font declarations.
+            self.fonts.append(font_name)
 
 
     def write_number(self, number, style):
@@ -1403,10 +1384,9 @@ if __name__ == '__main__':
     # Instantiate a writer object.
     try:
 
-        writer = XmlWriter(
-            infile, outdir, begin_page, end_page, match.has_key("outline"),
-            match.has_key("lenient"), match.has_key("show-all-pictures")
-            )
+        writer = XMLWriter(infile, not match.has_key("lenient"))
+        writer.write(outdir, begin_page, end_page, match.has_key("outline"),
+            match.has_key("show-all-pictures"))
 
     except WriterError:
 
