@@ -375,11 +375,13 @@ class Line:
 
                 text.baseline = [text.x1, text.y1]
 
-                text.foreground = ( 0,
-                    item.style.foreground_colour.red,
-                    item.style.foreground_colour.green,
-                    item.style.foreground_colour.blue
-                    )
+                if hasattr(item.style, "background_colour"):
+                
+                    text.background = ( 0,
+                        item.style.background_colour.red,
+                        item.style.background_colour.green,
+                        item.style.background_colour.blue
+                        )
 
                 text.foreground = ( 0,
                     item.style.foreground_colour.red,
@@ -818,7 +820,7 @@ class DrawWriter(Writer):
             # Reset the list of fonts in use.
             self.fonts = []
     
-            # Record any fonts used in the page (incuding the default font).
+            # Record any fonts used in the page (including the default font).
             self.record_font_use()
     
             self.write_content(outdir + os.sep + format % (page + 1), self.document.chapter_pages[page])
@@ -859,7 +861,7 @@ class DrawWriter(Writer):
             # Determine the frame's bounding box relative to the page origin.
             frame_bbox = frame.inner_bbox.relative_to(page.origin)
 
-            # Emply a nasty hack to avoid dealing with frames off the page (we jump to the next item in the loop).
+            # Employ a nasty hack to avoid dealing with frames off the page (we jump to the next item in the loop).
             if frame_bbox.xmin > page_width: continue
             if frame_bbox.xmax < 0: continue
             if frame_bbox.ymin > 0: continue
