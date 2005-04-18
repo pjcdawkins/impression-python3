@@ -793,6 +793,15 @@ class Frame(Common):
 
         i = i + 4
 
+        # Passive frame or frame that repels text.
+        if (flags & 0x02) != 0:
+        
+            self.repel_text = 1
+        
+        else:
+        
+            self.repel_text = 0
+        
         # Colour
         if (flags & 0x04) != 0:
 
