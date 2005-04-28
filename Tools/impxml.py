@@ -401,7 +401,7 @@ class Line:
                     line_element.appendChild(strike_element)
                 
                 # Underline
-                if item.style.underline > 0:
+                if item.style.underline:
 
                     underline_element = document.createElement("underline")
                     underline_y = y1 - (
@@ -913,7 +913,7 @@ class XMLWriter(Writer):
         if hasattr(self.current_style, "tab_defns"):
 
             tabs_element = document.createElement("tabs")
-            for tab_type, tab_position in self.current_style.tab_defns:
+            for tab_position, tab_type in self.current_style.tab_defns:
 
                 tab_element = document.createElement("tab")
                 tab_element.setAttribute("type", str(tab_type))
@@ -1180,9 +1180,11 @@ class XMLWriter(Writer):
 
                         elif i[0] == 'page number':
 
-                            word = self.write_number(page.page, i[1])
-
-                            line.add_word( Text(word, ymin, ymax, self.current_style) )
+                            if hasattr(page, "page"):
+                            
+                                word = self.write_number(page.page, i[1])
+                                
+                                line.add_word( Text(word, ymin, ymax, self.current_style) )
 
                         elif i[0] == 'embedded frame':
 
