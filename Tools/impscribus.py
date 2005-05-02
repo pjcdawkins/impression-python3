@@ -701,7 +701,7 @@ class ScribusWriter(Writer):
             
                 self.reset_styles()
                 
-                print piece, content.addr
+                #print piece, content.addr
                 for i in piece.text:
                 
                     # A sequence of words, beginning with a command
