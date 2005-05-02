@@ -31,6 +31,7 @@ Drawfiles.
 import cStringIO, os, string, sys, types
 
 from Impression import *
+import drawfile
 
 
 class WriterError(Exception):
