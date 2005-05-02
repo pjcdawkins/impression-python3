@@ -31,6 +31,8 @@ Drawfiles.
 import cStringIO, os, string, sys, types
 
 from Impression import *
+from Impression import drawtrans
+
 import drawfile
 
 
