@@ -1855,6 +1855,52 @@ class DrawWriter(Writer):
 
 
 
+def find_switch(l, switch, args = 0):
+
+    j = -1
+
+    for i in range(0, len(l)):
+        if l[i] == switch:
+            if args > 0:
+                if i < len(l)-1:
+                    # Switch was before the end
+                    if args == 1:
+                        return l[i], l[i+1]
+                    else:
+                        return l[i], l[i+1:i+1+args]
+                else:
+                    return l[i], None
+            else:
+                return l[i], None
+
+        elif l[i][:len(switch)] == switch:
+            # Switch is the first part of an item in the list then return
+            # the item split into the switch and the argument. Should only
+            # occur for single argument switches. 
+            return l[i][:len(switch)], l[i][len(switch):]
+
+    return None, None
+
+
+# Functions from arguments.py - (C) David Boddie (Thu 01st February 2001)
+
+def remove_switch(l, switch, args = 0):
+
+    argv = []
+
+    i = 0
+    while i < len(l):
+
+        if l[i] == switch:
+            i = i + args + 1
+        elif l[i][:len(switch)] == switch:
+            i = i + args
+        else:
+            argv.append(l[i])
+            i = i + 1
+
+    return argv
+
 if __name__ == '__main__':
 
     # Check the arguments.
@@ -1867,7 +1913,7 @@ if __name__ == '__main__':
     argv = sys.argv[1:]
 
     # Look for beginning and ending pages.
-    begin, args = arguments.find_switch(argv, '-b', 1)
+    begin, args = find_switch(argv, '-b', 1)
 
     if begin is not None:
 
@@ -1877,13 +1923,13 @@ if __name__ == '__main__':
             print '%s is not a valid beginning page number.' % args
             sys.exit()
 
-        argv = arguments.remove_switch(argv, '-b', 1)
+        argv = remove_switch(argv, '-b', 1)
 
     else:
 
         begin_page = 0
 
-    end, args = arguments.find_switch(argv, '-e', 1)
+    end, args = find_switch(argv, '-e', 1)
 
     if end is not None:
 
@@ -1893,29 +1939,29 @@ if __name__ == '__main__':
             print '%s is not a valid ending page number.' % args
             sys.exit()
 
-        argv = arguments.remove_switch(argv, '-e', 1)
+        argv = remove_switch(argv, '-e', 1)
 
     else:
 
         end_page = -1
 
-    outline, args = arguments.find_switch(argv, '--outline', 0)
+    outline, args = find_switch(argv, '--outline', 0)
 
     if outline is not None:
 
-        argv = arguments.remove_switch(argv, '--outline', 0)
+        argv = remove_switch(argv, '--outline', 0)
 
-    lenient, args = arguments.find_switch(argv, '--lenient', 0)
+    lenient, args = find_switch(argv, '--lenient', 0)
 
     if lenient is not None:
 
-        argv = arguments.remove_switch(argv, '--lenient', 0)
+        argv = remove_switch(argv, '--lenient', 0)
 
-    show_all_pictures, args = arguments.find_switch(argv, '--show-all-pictures', 0)
+    show_all_pictures, args = find_switch(argv, '--show-all-pictures', 0)
 
     if show_all_pictures is not None:
 
-        argv = arguments.remove_switch(argv, '--show-all-pictures', 0)
+        argv = remove_switch(argv, '--show-all-pictures', 0)
 
     # Read the input file and output directory details.
     infile = argv[0]
