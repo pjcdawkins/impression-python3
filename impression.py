@@ -3468,7 +3468,7 @@ class Document(Common):
 
     """Document(Common)
     
-    document = Document(filename, strict = 1, verbose = 0)
+    document = Document(filename, borders = 1, strict = 1, verbose = 0)
     
     Reads the document stored in the file or directory specified by the
     filename string, converting the structure and content into appropriate
@@ -4015,7 +4015,12 @@ class Document(Common):
                 # All the values were the same, so use this common value in the
                 # list to be used throughout the class.
                 self.offsets[category] = values[0]
-
+            
+            else:
+            
+                # Assume that the last one in the list is correct.
+                self.offsets[category] = values[-1]
+        
         # The twelve byte whitespace-terminated string following the table is
         # the file name.
         self.file.seek(keys[-1] + 4, 0)
