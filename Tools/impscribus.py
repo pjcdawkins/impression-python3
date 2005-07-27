@@ -1100,7 +1100,7 @@ if __name__ == '__main__':
     
     if len(matches) != 1:
 
-        sys.stderr.write('Usage: impxml.py %s\n' % syntax)
+        sys.stderr.write('Usage: impscribus.py %s\n' % syntax)
         sys.exit(1)
     
     match = matches[0]
