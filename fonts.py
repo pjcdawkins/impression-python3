@@ -285,6 +285,7 @@ else:
 
             # Find the relevant font and obtain a font handle
             # Sizes are in millipoints
+            self.name = name
             self.x_size = x_size
             self.y_size = y_size
         
