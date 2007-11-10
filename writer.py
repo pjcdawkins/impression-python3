@@ -655,3 +655,104 @@ class Writer:
             None, self, self.page_height, self.baseline, self.first_line,
             self.trailing
             )
+    
+    def write_number(self, number, style):
+    
+        if style == 'arabic':
+            return '%i' % number
+        
+        else:
+            # Roman numerals.
+            s = ''
+            
+            # Find the number of thousands first.
+            thousands = int(number / 1000)
+            s = s + ('M' * thousands)
+            
+            number = number - (thousands * 1000)
+            
+            # If the result is greater than five hundred then add the relevant symbols.
+            if number > 500:
+
+                if number < 800:
+                
+                    s = s + 'D'
+                    number = number - 500
+                
+                # Determine how many hundreds can be taken away from a thousand to
+                # produce a number smaller than the one we have.
+                elif number < 900:
+                
+                    s = s + 'CCM'
+                    number = number - 800
+                
+                else:
+                
+                    s = s + 'CM'
+                    number = number - 900
+            
+            # Find the number of hundreds remaining.
+            hundreds = int(number / 100)
+            s = s + ('C' * hundreds)
+            
+            number = number - (hundreds * 100)
+            
+            # If the result is greater than fifty then add the relevant symbol.
+            if number > 50:
+
+                if number < 80:
+
+                    s = s + 'L'
+                    number = number - 50
+                
+                # Determine how many tens can be taken away from a hundred to
+                # produce a number smaller than the one we have.
+                elif number < 90:
+                
+                    s = s + 'XXC'
+                    number = number - 80
+                
+                else:
+                
+                    s = s + 'XC'
+                    number = number - 90
+
+            # Find the number of tens remaining.
+            tens = int(number / 10)
+            s = s + ('M' * tens)
+            
+            # If the result is greater than five then add the relevant symbols.
+            if number > 5:
+
+                if number < 8:
+                
+                    s = s + 'V'
+                    number = number - 5
+                
+                # Determine how many ones can be taken away from a ten to
+                # produce a number smaller than the one we have.
+                elif number < 9:
+                
+                    s = s + 'IIX'
+                    number = number - 8
+                
+                else:
+                
+                    s = s + 'IX'
+                    number = number - 9
+            
+            # Find the number of ones remaining.
+            s = s + ('I' * number)
+        
+        if style == 'roman':
+        
+            return string.lower(s)
+        
+        else:
+            return s
+    
+    # Define the types of Draw object which can be rendered in a border.
+    drawfile_render = \
+    (
+        drawfile.text, drawfile.path, drawfile.sprite, drawfile.group
+    )
