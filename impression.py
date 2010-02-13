@@ -29,8 +29,8 @@ import os, sys, string, struct, types
 
 
 __author__ = "David Boddie <david@boddie.org.uk>"
-__date__ = "Mon 25th July 2005"
-__version__ = "0.11"
+__date__ = "Sat 13th February 2010"
+__version__ = "0.12"
 
 
 class ImpressionError(Exception):
@@ -2703,10 +2703,14 @@ class Content(Common):
                 length = length - 4
             
                 # Collect all words between the start and end identifiers.
+                if word == 0x12345679:
+                    end = word
+                    break
+                
                 words.append(word)
-
-            # We must find 0x??00.
-            end = self.read_word(i)
+            else:
+                # We must find 0x??00.
+                end = self.read_word(i)
             
             if end == 0x12345679:
             
@@ -3377,8 +3381,6 @@ class ContentCollection(Common):
                     raise ImpressionError, 'No content at address 0x%x.' % address
 
                 # Open the relevant file.
-
-                #print filename, hex(start_within), hex(end_within)
 
                 try:
                     f = open(filename, 'rb')
