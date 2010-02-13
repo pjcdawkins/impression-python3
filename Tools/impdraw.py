@@ -1023,13 +1023,15 @@ class DrawWriter(Writer):
             # Rotate the content about the centre of the picture.
             for object in d.objects:
 
-                drawtrans.rotate(object, angle, origin = (0, 0))
+                if object.__class__ in self.drawfile_render:
+                    drawtrans.rotate(object, angle, origin = (0, 0))
 
         # Translate the content relative to the bottom left of the frame then displace it.
 
         for object in d.objects:
 
-            drawtrans.translate( object, (coords[0] + dx, coords[1] + dy) )
+            if object.__class__ in self.drawfile_render:
+                drawtrans.translate( object, (coords[0] + dx, coords[1] + dy) )
 
         # If any of the objects fall outside the frame bounding box then don't display them at all.
 
@@ -1833,10 +1835,11 @@ class DrawWriter(Writer):
                 # Add this to the list of objects to use.
                 objects.append(obj)
 
-                if len(objects) == 2: break
+                # Return the pieces to use for the edges and corners of the border.
+                if len(objects) == 2:
+                    return objects
 
-        # Return the pieces to use for the edges and corners of the border.
-        return objects
+        return None, None
 
     def create_default_border_pieces(self, number):
 
