@@ -26,7 +26,7 @@ writer.py
 General writer classes for Impression documents.
 """
 
-import fonts, impression, string
+import drawfile, fonts, impression, string
 
 
 class WriterError(Exception):
