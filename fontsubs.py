@@ -20,16 +20,6 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 
-"""
-    fontsubs.py
-    
-    Resources for reading and writing font substitution definitions.
-    
-    Copyright (C) 2003 David Boddie
-    
-    This module may be freely distributed and modified. 
-"""
-
 # Version history:
 #
 # 0.10 (Sun 16th March 2003)
