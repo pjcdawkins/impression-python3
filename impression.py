@@ -3657,20 +3657,17 @@ class Document(Common):
         # List the files in that path.
         files = os.listdir(path)
 
-        found = 0
         length = len(name)
 
         for file in files:
 
             if variations == 0 and string.lower(file) == string.lower(name):
-
-                found = 1
                 break
             
             elif variations == 1 and string.lower(file)[:length] == string.lower(name):
-            
-                found = 1
                 break
+        else:
+            raise ImpressionError, 'Required resource not found: %s in %s' % (name, path)
 
         full_path = os.path.join(path, file)
 
@@ -4328,49 +4325,56 @@ class Document(Common):
 
             res_path = os.path.join(self.filename, name)
 
-            # Examine the contents of each directory. There must be a file called
-            # "Text" in each.
-            file_path = self.require_resource(res_path, 'Text', 0, 1)
-
-            # Set the length of the current file.
-            current_length = os.path.getsize(file_path)
-
             # Clear the current identities and stories lists.
             current_identities = []
             current_id_addresses = {}
             current_stories = {}
 
-            # Scan the file and compile a list of identities present within.
-
-            # Open the file.
+            # Examine the contents of each directory. There may be a file called
+            # "Text" in each.
             try:
-                file = open(file_path, 'rb')
+                file_path = self.require_resource(res_path, 'Text', 0, 1)
+            
+            except ImpressionError:
+                ### To do: Handle the case where a Text file is not needed separately
+                ### differently to the other cases.
+                current_length = 0
+            
+            else:
+                # Set the length of the current file.
+                current_length = os.path.getsize(file_path)
 
-            except IOError:
+                # Scan the file and compile a list of identities present within.
 
-                raise ImpressionError, \
-                    'Problem with file: %s' % file_path
+                # Open the file.
+                try:
+                    file = open(file_path, 'rb')
 
-            # Reset the file address.
-            file_addr = 0
+                except IOError:
 
-            while file.tell() < current_length:
+                    raise ImpressionError, \
+                        'Problem with file: %s' % file_path
 
-                # Read two words, the first of which is an offset to the next piece of content
-                # in the file, or the end of the file.
-                next = self.read_word(file = file)
-                identity = self.read_word(file = file)
+                # Reset the file address.
+                file_addr = 0
 
-                # Add the identity to the list with the start and end addresses of the data.
-                current_identities.append(identity)
-                current_id_addresses[identity] = (file_addr + 8, file_addr + next)
+                while file.tell() < current_length:
 
-                # Move the file address to the start of the next block of data.
-                file_addr = file_addr + next
-                file.seek(file_addr, 0)
+                    # Read two words, the first of which is an offset to the next piece of content
+                    # in the file, or the end of the file.
+                    next = self.read_word(file = file)
+                    identity = self.read_word(file = file)
 
-            # Close the Text file.
-            file.close()
+                    # Add the identity to the list with the start and end addresses of the data.
+                    current_identities.append(identity)
+                    current_id_addresses[identity] = (file_addr + 8, file_addr + next)
+
+                    # Move the file address to the start of the next block of data.
+                    file_addr = file_addr + next
+                    file.seek(file_addr, 0)
+
+                # Close the Text file.
+                file.close()
 
             # Look for pictures in the chapter directory and add them to the resource
             # index.
