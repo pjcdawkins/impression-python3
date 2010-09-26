@@ -1,0 +1,11 @@
+MANIFEST
+setup.py
+Impression/__init__.py
+Impression/drawtrans.py
+Impression/fonts.py
+Impression/fontsubs.py
+Impression/impression.py
+Impression/writer.py
+Impression/tools/impdraw.py
+Impression/tools/impscribus.py
+Impression/tools/impxml.py
