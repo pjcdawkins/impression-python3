@@ -6,6 +6,6 @@ Impression/fonts.py
 Impression/fontsubs.py
 Impression/impression.py
 Impression/writer.py
-Impression/tools/impdraw.py
-Impression/tools/impscribus.py
-Impression/tools/impxml.py
+Tools/impdraw.py
+Tools/impscribus.py
+Tools/impxml.py
