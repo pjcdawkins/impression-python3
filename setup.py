@@ -6,7 +6,7 @@ from Impression import impression
 
 setup(
     name         = "Impression",
-    description  = "A library for reading Computer Concepts Impression files",
+    description  = "A package for reading Computer Concepts Impression files.",
     author       = "David Boddie",
     author_email = "david@boddie.org.uk",
     url          = "http://www.boddie.org.uk/david/Projects/Python/Impression/",
