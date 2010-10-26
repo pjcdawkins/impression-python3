@@ -276,7 +276,7 @@ class Line:
         # Vertically displace the items by the distance between the top of the line and the
         # baseline.
         y = self.y2 - baseline
-            
+
         # Calculate the space used by non-whitespace in the line.
         space_used = 0.0
         number_of_spaces = 0
