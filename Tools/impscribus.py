@@ -3,7 +3,7 @@
 # impscribus.py - a utility for converting Computer Concepts Impression
 #                 documents to Scribus XML files
 #
-# Copyright (c) 2005, David Boddie
+# Copyright (C) 2005-2010 David Boddie <david@boddie.org.uk>
 # 
 # This file is part of the Impression package.
 # 

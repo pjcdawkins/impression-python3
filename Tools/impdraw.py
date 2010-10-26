@@ -3,7 +3,7 @@
 # impdraw.py - a utility for converting Computer Concepts Impression
 #              documents to Acorn Drawfiles
 #
-# Copyright (c) 2002-2005, David Boddie
+# Copyright (C) 2002-2010 David Boddie <david@boddie.org.uk>
 # 
 # This file is part of the Impression package.
 # 

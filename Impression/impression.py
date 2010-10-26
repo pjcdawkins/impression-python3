@@ -2,7 +2,7 @@
 
 # impression.py - classes for reading Computer Concepts Impression files
 # 
-# Copyright (c) 2002-2005, David Boddie
+# Copyright (C) 2002-2010 David Boddie <david@boddie.org.uk>
 # 
 # This file is part of the Impression package.
 # 
@@ -29,8 +29,8 @@ import os, sys, string, struct, types
 
 
 __author__ = "David Boddie <david@boddie.org.uk>"
-__date__ = "Sat 13th February 2010"
-__version__ = "0.12"
+__date__ = "2010-10-27"
+__version__ = "0.13"
 
 
 class ImpressionError(Exception):
