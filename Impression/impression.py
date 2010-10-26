@@ -4298,7 +4298,7 @@ class Document(Common):
                     raise ImpressionError, 'Unknown form for chapter directory in %s: %s' % \
                         (self.filename, file)
 
-            elif string.lower(file) == 'masterchap':
+            elif string.lower(file[:8]) == 'masterch':
 
                 # Enter the "MasterChap" object into a dictionary with a zero key.
                 chapters[0] = file
