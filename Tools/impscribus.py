@@ -1154,7 +1154,12 @@ if __name__ == '__main__':
         e_type, e_value, e_traceback = sys.exc_info()
         output = filter(lambda x: x != None, e_value.args)
         print string.join(output, '\n')
-        sys.exit()
+        sys.exit(1)
+
+    # Reopen the output file and remove the first line to avoid problems with
+    # Scribus.
+    lines = open(outfile).readlines()
+    open(outfile, "w").writelines(lines[1:])
 
     # Exit
-    #sys.exit()
+    sys.exit()
