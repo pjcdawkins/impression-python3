@@ -766,10 +766,10 @@ class ScribusWriter(Writer):
                         
                             # A newline was encountered. This shouldn't occur mid-line but
                             # a new line can be started.
-                            Text("\x05", self.current_style).toxml(
-                                self.scribus_document, frame_element,
-                                self.colours
-                                )
+                            #Text("\x05", self.current_style).toxml(
+                            #    self.scribus_document, frame_element,
+                            #    self.colours
+                            #    )
                             
                             # Following text is part of a new paragraph.
                             first_line = 1
