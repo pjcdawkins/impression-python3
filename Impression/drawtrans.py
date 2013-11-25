@@ -20,7 +20,8 @@
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston,
 # MA  02110-1301, USA.
 
-import copy, drawfile, math, Numeric
+import copy, drawfile, math
+import numpy as Numeric
 
 def transform(object, transformation, parameters, origin = None, copy_object = 0):
 
