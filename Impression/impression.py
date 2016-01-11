@@ -30,8 +30,8 @@ import os, sys, string, struct, types
 
 
 __author__ = "David Boddie <david@boddie.org.uk>"
-__date__ = "2010-10-27"
-__version__ = "0.13"
+__date__ = "2016-01-11"
+__version__ = "0.14"
 
 
 class ImpressionError(Exception):
