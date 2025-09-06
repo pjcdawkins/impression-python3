@@ -3546,6 +3546,9 @@ class Document(Common):
             print('Reading offsets...', end=' ')
 
         self.read_offsets()
+
+        # Read the document title (at a fixed offset).
+        self.title = self.read_string(length=32, ending='\0', include=0, addr=0x170)
         
         if verbose:
             print('Done')

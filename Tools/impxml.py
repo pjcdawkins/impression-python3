@@ -732,6 +732,12 @@ class XMLWriter(Writer):
         page_element.setAttribute("y", str(0))
         page_element.setAttribute("width", str(page_width))
         page_element.setAttribute("height", str(page_height))
+
+        # Add the title to the page.
+        if hasattr(self.document, 'title') and self.document.title:
+            title_element = document.createElement("title")
+            title_element.appendChild(document.createTextNode(self.document.title))
+            page_element.appendChild(title_element)
         
         # Examine each frame.
         for frame in page.frames:
