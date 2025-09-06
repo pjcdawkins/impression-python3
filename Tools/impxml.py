@@ -1121,10 +1121,10 @@ class XMLWriter(Writer):
 
                 for i in piece.text:
 
-                    if type(i) == bytes:
+                    if isinstance(i, str):
 
                         # Split the text up if it contains spaces.
-                        words = clean_string(i.decode('latin-1')).split(' ')
+                        words = clean_string(i).split(' ')
 
                         for word in words[:-1]:
 
