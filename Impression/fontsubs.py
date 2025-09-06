@@ -89,7 +89,7 @@ class SimpleMatch:
         
         if at == -1:
         
-            raise SyntaxError, "Incomplete wildcard: %s." % s[index - 1:]
+            raise SyntaxError("Incomplete wildcard: %s." % s[index - 1:])
         
         else:
         
@@ -138,13 +138,13 @@ class SimpleMatch:
                 except ValueError: # Do not catch any SyntaxError exceptions.
                 
                     # Do not create this definition.
-                    raise SyntaxError, "Wildcard value not an integer: %s" % repr(value)
+                    raise SyntaxError("Wildcard value not an integer: %s" % repr(value))
                 
                 # Check that the wildcard's value has not been used before.
                 if value in wildcards:
                 
                     # Do not create this definition.
-                    raise SyntaxError, "Duplicate wildcard value: %s" % repr(value)
+                    raise SyntaxError("Duplicate wildcard value: %s" % repr(value))
                 
                 # Record the wildcard value.
                 wildcards.append(value)
@@ -246,7 +246,7 @@ class SimpleMatch:
             if type(d) == type(0):
             
                 # A wildcard: substitute the relevant match if possible.
-                if matches.has_key(d):
+                if d in matches:
                 
                     output = output + matches[d]
                 

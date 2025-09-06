@@ -197,7 +197,7 @@ class Line:
 
             else:
 
-                print 'Information: expected text list but found', self.text_list
+                print('Information: expected text list but found', self.text_list)
                 return
 
         else:

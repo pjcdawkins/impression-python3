@@ -126,7 +126,7 @@ if sys.platform == 'RISCOS':
 
             except swi.error:
 
-                raise FontError, 'Font %s could not be found.' % name
+                raise FontError('Font %s could not be found.' % name)
 
             # Find the size of a space in this font (in points)
             temp = swi.block(9, [0])
@@ -255,7 +255,7 @@ if sys.platform == 'RISCOS':
             if type(fg) != type(bg):
                 return
 
-            if type(fg) == types.IntType:
+            if type(fg) == int:
 
                 # WIMP colours
                 swi.swi('Wimp_SetFontColours', 'iiii', 0, bg, fg, 14)

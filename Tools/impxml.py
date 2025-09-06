@@ -85,7 +85,7 @@ class Text:
 
             # It would be useful to introduce a fallback option to cover this
             # situation.
-            print "Warning: No support for fonts."
+            print("Warning: No support for fonts.")
 
     def width(self):
 
@@ -186,7 +186,7 @@ class Line:
 
             else:
 
-                print 'Information: expected text list but found', self.text_list
+                print('Information: expected text list but found', self.text_list)
                 return
 
         else:
@@ -654,8 +654,7 @@ class XMLWriter(Writer):
 
         except impression.ImpressionError:
 
-            raise WriterError, \
-                "Could not read %s - it may be a version I don't understand." % infile
+            raise WriterError("Could not read %s - it may be a version I don't understand." % infile)
     
     def write(self, outdir, begin_page, end_page, outline, show_all_pictures):
     
@@ -686,9 +685,9 @@ class XMLWriter(Writer):
         
         end_page = min(max(1, end_page, begin_page + 1), len(self.document.chapter_pages))
 
-        print
-        print 'Writing pages:'
-        print
+        print()
+        print('Writing pages:')
+        print()
 
         for page in range(begin_page, end_page):
 
@@ -709,7 +708,7 @@ class XMLWriter(Writer):
 
     def write_content(self, path, page):
 
-        print path
+        print(path)
 
         try:
 
@@ -717,7 +716,7 @@ class XMLWriter(Writer):
 
         except IOError:
 
-            print 'Failed to open %s for writing the page.' % path
+            print('Failed to open %s for writing the page.' % path)
             return
 
         # Create an XML file for each page.
@@ -766,7 +765,7 @@ class XMLWriter(Writer):
             # Border styles
 
             # Add the border objects to the frame.
-            for edge, number in frame.borders.items():
+            for edge, number in list(frame.borders.items()):
             
                 if number != 0xff:
                 
@@ -1116,7 +1115,7 @@ class XMLWriter(Writer):
 
                 for i in piece.text:
 
-                    if type(i) == types.StringType:
+                    if type(i) == bytes:
 
                         # Split the text up if it contains spaces.
                         words = string.split(clean_string(i), ' ')
@@ -1360,7 +1359,7 @@ if __name__ == '__main__':
     if not os.path.exists(args.outdir):
         os.mkdir(args.outdir)
     elif not os.path.isdir(args.outdir):
-        print '%s already exists and is not a directory.' % args.outdir
+        print('%s already exists and is not a directory.' % args.outdir)
         sys.exit()
 
     # Instantiate a writer object.
@@ -1369,8 +1368,8 @@ if __name__ == '__main__':
         writer.write(args.outdir, args.begin, args.end, args.outline, args.show_all_pictures)
     except WriterError:
         e_type, e_value, e_traceback = sys.exc_info()
-        output = filter(lambda x: x != None, e_value.args)
-        print string.join(output, '\n')
+        output = [x for x in e_value.args if x != None]
+        print(string.join(output, '\n'))
         sys.exit()
 
     # Exit

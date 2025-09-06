@@ -83,7 +83,7 @@ class Text:
 
             # It would be useful to introduce a fallback option to cover this
             # situation.
-            print "Warning: No support for fonts."
+            print("Warning: No support for fonts.")
 
     def width(self):
 
@@ -105,7 +105,7 @@ class Text:
                 self.style.foreground_colour.green,
                 self.style.foreground_colour.blue
                 )
-            if not colours.has_key(colour):
+            if colour not in colours:
                 colours[colour] = "Color%s" % ("%02x%02x%02x" % colour)
             
             text_element.setAttribute("CCOLOR", colours[colour])
@@ -283,8 +283,7 @@ class ScribusWriter(Writer):
 
         except impression.ImpressionError:
 
-            raise WriterError, \
-                "Could not read %s - it may be a version I don't understand." % infile
+            raise WriterError("Could not read %s - it may be a version I don't understand." % infile)
     
     def write(self, outfile, begin_page, end_page, outline, show_all_pictures):
     
@@ -315,9 +314,9 @@ class ScribusWriter(Writer):
         
         end_page = min(max(1, end_page, begin_page + 1), len(self.document.chapter_pages))
 
-        print
-        print 'Writing file: %s' % outfile
-        print
+        print()
+        print('Writing file: %s' % outfile)
+        print()
 
         try:
 
@@ -325,7 +324,7 @@ class ScribusWriter(Writer):
 
         except IOError:
 
-            print 'Failed to open %s for writing the document.' % outfile
+            print('Failed to open %s for writing the document.' % outfile)
             return
 
         self.colours = {}
@@ -366,7 +365,7 @@ class ScribusWriter(Writer):
         
         for page in range(begin_page, end_page):
 
-            print page,
+            print(page, end=' ')
             
             # Reset the list of fonts in use.
             self.fonts = []
@@ -376,7 +375,7 @@ class ScribusWriter(Writer):
     
             self.write_page(document, self.document.chapter_pages[page])
         
-        print
+        print()
         #styles = self.write_styles(document)
         self.insert_colours(document, first_colour_element)
         
@@ -400,7 +399,7 @@ class ScribusWriter(Writer):
     
     def write_styles(self, document):
     
-        for style in self.document.styles.keys():
+        for style in list(self.document.styles.keys()):
         
             style_element = self.scribus_document.createElement("STYLE")
             style_element.setAttribute("ALIGN", "0")
@@ -426,7 +425,7 @@ class ScribusWriter(Writer):
     
     def insert_colours(self, document, first):
     
-        for rgb, name in self.colours.items():
+        for rgb, name in list(self.colours.items()):
         
             if rgb not in self.standard_colours:
             
@@ -735,7 +734,7 @@ class ScribusWriter(Writer):
                 
                 for i in piece.text:
                 
-                    if type(i) == types.StringType:
+                    if type(i) == bytes:
                     
                         # Split the text up if it contains spaces.
                         words = string.split(clean_string(i), ' ')
@@ -1107,24 +1106,24 @@ if __name__ == '__main__':
     match = matches[0]
     
     # Look for beginning and ending pages.
-    if match.has_key("begin at page"):
+    if "begin at page" in match:
 
         try:
             begin_page = int(match["begin at page"])
         except ValueError:
-            print '%s is not a valid beginning page number.' % args
+            print('%s is not a valid beginning page number.' % args)
             sys.exit()
 
     else:
 
         begin_page = 0
 
-    if match.has_key("end at page"):
+    if "end at page" in match:
 
         try:
             end_page = int(match["end at page"])
         except ValueError:
-            print '%s is not a valid ending page number.' % args
+            print('%s is not a valid ending page number.' % args)
             sys.exit()
 
     else:
@@ -1140,21 +1139,21 @@ if __name__ == '__main__':
     # Create the output directory, if necessary.
     if os.path.exists(outfile):
 
-        print '%s already exists.' % outfile
+        print('%s already exists.' % outfile)
         sys.exit(1)
 
     # Instantiate a writer object.
     try:
 
-        writer = ScribusWriter(infile, not match.has_key("lenient"))
-        writer.write(outfile, begin_page, end_page, match.has_key("outline"),
-            match.has_key("show-all-pictures"))
+        writer = ScribusWriter(infile, "lenient" not in match)
+        writer.write(outfile, begin_page, end_page, "outline" in match,
+            "show-all-pictures" in match)
 
     except WriterError:
 
         e_type, e_value, e_traceback = sys.exc_info()
-        output = filter(lambda x: x != None, e_value.args)
-        print string.join(output, '\n')
+        output = [x for x in e_value.args if x != None]
+        print(string.join(output, '\n'))
         sys.exit(1)
 
     # Reopen the output file and remove the first line to avoid problems with

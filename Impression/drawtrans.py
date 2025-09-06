@@ -55,7 +55,7 @@ def transform(object, transformation, parameters, origin = None, copy_object = 0
         xmax = []
         ymax = []
 
-        for i in xrange(0, len(object.path)):
+        for i in range(0, len(object.path)):
     
             # Look for elements with parameters.
     
@@ -298,7 +298,7 @@ def rotate(object, angle, origin = None, copy_object = 0, units = 'degrees'):
 
     else:
 
-        raise ValueError, 'Unknown units: %s' % units
+        raise ValueError('Unknown units: %s' % units)
 
     object = transform(object, _rotate, angle, origin, copy_object)
 
@@ -422,7 +422,7 @@ def update_fonts(object, font_mappings):
     elif isinstance(object, drawfile.text):
 
         # Modify the text style.
-        if object.style not in font_mappings.keys():
+        if object.style not in list(font_mappings.keys()):
 
             object.style = 0
 

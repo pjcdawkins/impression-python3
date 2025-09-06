@@ -29,7 +29,7 @@ Dump the contents of frames in an Impression document into a collection of
 Drawfiles.
 """
 
-import cStringIO, os, string, sys, types
+import io, os, string, sys, types
 
 from Impression import *
 from Impression import drawtrans
@@ -57,7 +57,7 @@ def impression_to_draw(coords, page_height):
 
         i = i + 1
 
-    return map(int, new_coords)
+    return list(map(int, new_coords))
 
 def clean_string(s):
 
@@ -103,7 +103,7 @@ class Text:
         except fonts.FontError:
 
             # It would be useful to introduce a fallback option to cover this situation.
-            print "Warning: No support for fonts."
+            print("Warning: No support for fonts.")
 
     def width(self):
 
@@ -200,7 +200,7 @@ class Line:
 
             else:
 
-                print 'Information: expected text list but found', self.text_list
+                print('Information: expected text list but found', self.text_list)
                 return
 
         else:
@@ -393,10 +393,10 @@ class Line:
 
                 # Instances of the Writer class contain the fonts used.
                 text.style = writer.fonts.index(item.style.font_name) + 1
-                text.size = map(int,
+                text.size = list(map(int,
                     [ item.font_width * drawfile.units_per_point / 1000.0,
                       item.font_height * drawfile.units_per_point / 1000.0 ]
-                    )
+                    ))
 
                 text.baseline = [text.x1, text.y1]
 
@@ -810,8 +810,7 @@ class DrawWriter(Writer):
 
         except impression.ImpressionError:
 
-            raise WriterError, \
-                "Could not read %s - it may be a version I don't understand." % infile
+            raise WriterError("Could not read %s - it may be a version I don't understand." % infile)
 
         # Read all master pages (temporary solution to referencing master pages
         # by name).
@@ -833,9 +832,9 @@ class DrawWriter(Writer):
         
         end_page = min(max(1, end_page, begin_page + 1), len(self.document.chapter_pages))
 
-        print
-        print 'Writing pages:'
-        print
+        print()
+        print('Writing pages:')
+        print()
 
         for page in range(begin_page, end_page):
 
@@ -853,7 +852,7 @@ class DrawWriter(Writer):
 
     def write_content(self, path, page):
 
-        print path
+        print(path)
 
         try:
 
@@ -861,7 +860,7 @@ class DrawWriter(Writer):
 
         except IOError:
 
-            print 'Failed to open %s for writing the page.' % path
+            print('Failed to open %s for writing the page.' % path)
             return
 
         # Create a Drawfile.
@@ -1011,7 +1010,7 @@ class DrawWriter(Writer):
         #print 'Extracting content...',
 
         # Take the content and transform it.
-        df = cStringIO.StringIO(content.data)
+        df = io.StringIO(content.data)
         d = drawfile.drawfile(df)
 
         # Scale the content first.
@@ -1066,7 +1065,7 @@ class DrawWriter(Writer):
                 # The font table may contain entries which are necessary for the correct display
                 # of objects in this picture, so the entries are extracted and added to the page's
                 # font table for later reference.
-                for number, name in object.font_table.items():
+                for number, name in list(object.font_table.items()):
 
                     try:
                         new_index = self.fonts.index(name)
@@ -1093,7 +1092,7 @@ class DrawWriter(Writer):
                     self.discard_picture_objects(object.objects, coords)
 
                 # Add the new font_mappings to the list maintained here.
-                for key, value in group_font_mappings.items():
+                for key, value in list(group_font_mappings.items()):
 
                     font_mappings[key] = value
 
@@ -1277,7 +1276,7 @@ class DrawWriter(Writer):
 
                 for i in piece.text:
 
-                    if type(i) == types.StringType:
+                    if type(i) == bytes:
 
                         # Split the text up if it contains spaces.
                         words = string.split(clean_string(i), ' ')
@@ -1524,11 +1523,11 @@ class DrawWriter(Writer):
 
         objects = []
 
-        for border, number in frame.borders.items():
+        for border, number in list(frame.borders.items()):
 
             if border == 'top' and number != 0xff:
 
-                if borders_used.has_key(number):
+                if number in borders_used:
 
                     edge, corner = borders_used[number]
 
@@ -1540,12 +1539,12 @@ class DrawWriter(Writer):
 
                 if corner is not None:
 
-                    if number not in corners['top left'].keys():
+                    if number not in list(corners['top left'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['top left'][number] = corner
 
-                    if number not in corners['top right'].keys():
+                    if number not in list(corners['top right'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['top right'][number] = corner
@@ -1576,7 +1575,7 @@ class DrawWriter(Writer):
 
             elif border == 'left' and number != 0xff:
 
-                if borders_used.has_key(number):
+                if number in borders_used:
 
                     edge, corner = borders_used[number]
 
@@ -1588,12 +1587,12 @@ class DrawWriter(Writer):
 
                 if corner is not None:
 
-                    if number not in corners['top left'].keys():
+                    if number not in list(corners['top left'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['top left'][number] = corner
 
-                    if number not in corners['bottom left'].keys():
+                    if number not in list(corners['bottom left'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['bottom left'][number] = corner
@@ -1620,7 +1619,7 @@ class DrawWriter(Writer):
 
             elif border == 'bottom' and number != 0xff:
 
-                if borders_used.has_key(number):
+                if number in borders_used:
 
                     edge, corner = borders_used[number]
 
@@ -1632,12 +1631,12 @@ class DrawWriter(Writer):
 
                 if corner is not None:
 
-                    if number not in corners['bottom right'].keys():
+                    if number not in list(corners['bottom right'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['bottom right'][number] = corner
 
-                    if number not in corners['bottom left'].keys():
+                    if number not in list(corners['bottom left'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['bottom left'][number] = corner
@@ -1667,7 +1666,7 @@ class DrawWriter(Writer):
 
             elif border == 'right' and number != 0xff:
 
-                if borders_used.has_key(number):
+                if number in borders_used:
 
                     edge, corner = borders_used[number]
 
@@ -1679,12 +1678,12 @@ class DrawWriter(Writer):
 
                 if corner is not None:
 
-                    if number not in corners['bottom right'].keys():
+                    if number not in list(corners['bottom right'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['bottom right'][number] = corner
 
-                    if number not in corners['top right'].keys():
+                    if number not in list(corners['top right'].keys()):
 
                         # Add the border number to the corner dictionary to avoid duplication.
                         corners['top right'][number] = corner
@@ -1714,7 +1713,7 @@ class DrawWriter(Writer):
 
         # Place all the corner pieces to be rendered.
 
-        for piece in corners['top left'].values():
+        for piece in list(corners['top left'].values()):
 
             # Copy the corner piece and position it so that the bottom right corner
             # coincides with the top left corner of the inner frame.
@@ -1726,7 +1725,7 @@ class DrawWriter(Writer):
             # Add the object to the list to be rendered.
             objects.append(corner)
 
-        for piece in corners['top right'].values():
+        for piece in list(corners['top right'].values()):
 
             # Copy the corner piece and rotate it about its lower left point.
             corner = drawtrans.rotate(piece, 270, copy_object = 1)
@@ -1740,7 +1739,7 @@ class DrawWriter(Writer):
             # Add the object to the list to be rendered.
             objects.append(corner)
 
-        for piece in corners['bottom left'].values():
+        for piece in list(corners['bottom left'].values()):
 
             # Copy the corner piece and rotate it about its lower left point.
             corner = drawtrans.rotate(piece, 90, copy_object = 1)
@@ -1753,7 +1752,7 @@ class DrawWriter(Writer):
             # Add the object to the list to be rendered.
             objects.append(corner)
 
-        for piece in corners['bottom right'].values():
+        for piece in list(corners['bottom right'].values()):
 
             # Copy the corner piece and rotate it about its lower left point.
             corner = drawtrans.rotate(piece, 180, copy_object = 1)
@@ -1824,7 +1823,7 @@ class DrawWriter(Writer):
     def create_border_pieces(self, border):
 
         # Create a Drawfile from the border data.
-        f = cStringIO.StringIO(border.data)
+        f = io.StringIO(border.data)
         d = drawfile.drawfile(f)
 
         # Extract the first two rendered objects in the Drawfile.
@@ -1912,8 +1911,8 @@ if __name__ == '__main__':
     # Check the arguments.
     if len(sys.argv) < 3:
 
-        print 'Usage: impdraw.py [-b <begin at page>] [-e <end at page>] [--outline] ' + \
-            '[--lenient] [--show-all-pictures] <Impression file> <Output directory>'
+        print('Usage: impdraw.py [-b <begin at page>] [-e <end at page>] [--outline] ' + \
+            '[--lenient] [--show-all-pictures] <Impression file> <Output directory>')
         sys.exit()
 
     argv = sys.argv[1:]
@@ -1926,7 +1925,7 @@ if __name__ == '__main__':
         try:
             begin_page = int(args)
         except ValueError:
-            print '%s is not a valid beginning page number.' % args
+            print('%s is not a valid beginning page number.' % args)
             sys.exit()
 
         argv = remove_switch(argv, '-b', 1)
@@ -1942,7 +1941,7 @@ if __name__ == '__main__':
         try:
             end_page = int(args)
         except ValueError:
-            print '%s is not a valid ending page number.' % args
+            print('%s is not a valid ending page number.' % args)
             sys.exit()
 
         argv = remove_switch(argv, '-e', 1)
@@ -1982,7 +1981,7 @@ if __name__ == '__main__':
 
     elif not os.path.isdir(outdir):
 
-        print '%s already exists and is not a directory.' % outdir
+        print('%s already exists and is not a directory.' % outdir)
         sys.exit()
 
     # Instantiate a writer object.
@@ -1996,8 +1995,8 @@ if __name__ == '__main__':
     except WriterError:
 
         e_type, e_value, e_traceback = sys.exc_info()
-        output = filter(lambda x: x != None, e_value.args)
-        print string.join(output, '\n')
+        output = [x for x in e_value.args if x != None]
+        print(string.join(output, '\n'))
         sys.exit()
 
     # Exit

@@ -107,7 +107,7 @@ class Common:
         Convert a measurement in Impression file units to points.
         """
 
-        if type(n) == types.ListType:
+        if type(n) == list:
         
             p = []
             for i in n:
@@ -129,9 +129,9 @@ class Common:
 
         i = self.unit_to_pt(n)
 
-        if type(i) == types.ListType:
+        if type(i) == list:
 
-            return map(lambda x: x / 72.0, i)
+            return [x / 72.0 for x in i]
 
         else:
 
@@ -146,9 +146,9 @@ class Common:
 
         c = self.unit_to_in(n)
 
-        if type(c) == types.ListType:
+        if type(c) == list:
 
-            return map(lambda x: x * 2.54, c)
+            return [x * 2.54 for x in c]
 
         else:
 
@@ -163,9 +163,9 @@ class Common:
 
         c = self.unit_to_in(n)
 
-        if type(c) == types.ListType:
+        if type(c) == list:
 
-            return map(lambda x: x * 25.4, c)
+            return [x * 25.4 for x in c]
 
         else:
 
@@ -205,7 +205,7 @@ class Common:
 
         else:
 
-            raise ImpressionError, 'Unknown units "%s" given for conversion.' % units
+            raise ImpressionError('Unknown units "%s" given for conversion.' % units)
 
     def word2rgb(self, word):
 
@@ -238,7 +238,7 @@ class Common:
 
         if length == None and ending == None:
     
-            print 'Internal: Incorrect use of the read_string function.'
+            print('Internal: Incorrect use of the read_string function.')
             sys.exit()
     
         if length == None:
@@ -330,8 +330,8 @@ class Common:
         lowest upwards.
         """
 
-        word = long(word)
-        if word < 0: word = word + 0x100000000L
+        word = int(word)
+        if word < 0: word = word + 0x100000000
         
         n = 0
 
@@ -497,7 +497,7 @@ class Page(Common):
 
             # Chapter and page numbers for this page
             chapter_page = self.read_word(i + 4)
-            self.chapter = (chapter_page & 0xffff0000L) >> 16
+            self.chapter = (chapter_page & 0xffff0000) >> 16
             self.page = chapter_page & 0xffff
 
         i = i + 8
@@ -717,14 +717,14 @@ class Frame(Common):
 
         inner_bbox = self.inner_bbox.relative_to(self.page_origin)
 
-        print '%s %i with origin within page at ' % (frame, self.frame_number) + \
+        print('%s %i with origin within page at ' % (frame, self.frame_number) + \
                 '(%.2f %s, %.2f %s), width = %.2f %s, height = %.2f %s.\n\n%s' % (
                     convert(inner_bbox.xmin), units,
                     convert(inner_bbox.ymax), units,
                     convert(inner_bbox.width()), units,
                     convert(inner_bbox.height()), units,
                     flags_str
-                )
+                ))
 
     def interpret(self):
 
@@ -764,7 +764,7 @@ class Frame(Common):
         #    self.local_content = 0
 
         # The number of the frame in the display order is found from the flags word.
-        frame_number = (flags & 0xff000000L) >> 24
+        frame_number = (flags & 0xff000000) >> 24
 
         i = i + 4
 
@@ -907,7 +907,7 @@ class Frame(Common):
 
             # Read the angle of rotation of the image about its origin (always positive, anticlockwise
             # rotation).
-            self.angle = (self.read_word(i) & 0xffff0000L) >> 16
+            self.angle = (self.read_word(i) & 0xffff0000) >> 16
 
         else:
 
@@ -932,7 +932,7 @@ class LineInfo(Common):
         # Keep a copy of the data.
         self.data = data
         
-        if type(data) == types.StringType:
+        if type(data) == bytes:
         
             self.read_string()
         
@@ -1025,7 +1025,7 @@ class TextSetup(Common):
             # The second byte appears to be some sort of counter which represents the
             # instance of a style application, beginning when the style is set and
             # ending when it is unset.
-            counter = (word & 0xffffff00L) >> 8
+            counter = (word & 0xffffff00) >> 8
 
             self.text.append( ['apply style', (counter, style)] )
 
@@ -1199,7 +1199,7 @@ class Text(Common):
                     # The second byte appears to be some sort of counter which represents the
                     # instance of a style application, beginning when the style is set and
                     # ending when it is unset.
-                    counter = (word  >> 8) & 0xffffff00L
+                    counter = (word  >> 8) & 0xffffff00
 
                     words.append( (counter, style) )
 
@@ -1225,7 +1225,7 @@ class Text(Common):
                     # The second byte appears to be some sort of counter which represents the
                     # instance of a style application, beginning when the style is set and
                     # ending when it is unset.
-                    counter = (word & 0xffffff00L) >> 8 
+                    counter = (word & 0xffffff00) >> 8 
 
                     words.append( (counter, style) )
 
@@ -1351,7 +1351,7 @@ class Text(Common):
                     words.append(self.read_word(i))
                     i = i + 4
 
-                words = ['0x18'] + map(hex, words)
+                words = ['0x18'] + list(map(hex, words))
 
             elif byte == 0x1d:
 
@@ -1492,8 +1492,8 @@ class Style(Common):
         # Copy the methods and attributes which are not common to both this instance and the new
         # class from this instance to the new class.
 
-        instance_keys = self.__dict__.keys()
-        new_keys = TextStyle.__dict__.keys()
+        instance_keys = list(self.__dict__.keys())
+        new_keys = list(TextStyle.__dict__.keys())
 
         for key in instance_keys:
 
@@ -1510,244 +1510,244 @@ class Style(Common):
         # Select a units conversion method.
         convert = self.convert(units)
 
-        print 'Style "%s"' % self.name
-        print
-        print 'Found at 0x%x in "%s"' % self.addr
-        print
-        print 'Specifies:'
-        print
+        print('Style "%s"' % self.name)
+        print()
+        print('Found at 0x%x in "%s"' % self.addr)
+        print()
+        print('Specifies:')
+        print()
 
         if self.on_menu:
-            print 'Shown on Impression style menu.'
+            print('Shown on Impression style menu.')
 
         if hasattr(self, 'shortcut'):
-            print 'Impression keyboard shortcut: %s' % self.shortcut
+            print('Impression keyboard shortcut: %s' % self.shortcut)
 
         if self.paragraph_apply:
-            print 'Applied to whole paragraphs.'
+            print('Applied to whole paragraphs.')
 
-        print
-        print 'Font:'
-        print
+        print()
+        print('Font:')
+        print()
 
         if hasattr(self, 'font_name'):
 
-            print 'Font name: %s' % self.font_name
+            print('Font name: %s' % self.font_name)
 
         if hasattr(self, 'bold_on'):
 
-            print 'This style is a bold variant of another style (%s)' % \
-                ('off', 'on')[self.bold_on]
+            print('This style is a bold variant of another style (%s)' % \
+                ('off', 'on')[self.bold_on])
 
         if hasattr(self, 'italic_on'):
 
-            print 'This style is an italic variant of another style (%s)' % \
-                ('off', 'on')[self.italic_on]
+            print('This style is an italic variant of another style (%s)' % \
+                ('off', 'on')[self.italic_on])
 
         if hasattr(self, 'font_size'):
 
-            print 'Font size: %.2f %s' % (convert(self.font_size), units)
+            print('Font size: %.2f %s' % (convert(self.font_size), units))
 
         if hasattr(self, 'aspect_ratio'):
 
-            print 'Font aspect ratio: %.2f%%' % self.aspect_ratio
+            print('Font aspect ratio: %.2f%%' % self.aspect_ratio)
 
         if hasattr(self, 'subscript'):
-            print 'The style is a form of subscript (%s).' % ('off', 'on')[self.subscript]
+            print('The style is a form of subscript (%s).' % ('off', 'on')[self.subscript])
 
         if hasattr(self, 'superscript'):
-            print 'The style is a form of superscript (%s).' % ('off', 'on')[self.superscript]
+            print('The style is a form of superscript (%s).' % ('off', 'on')[self.superscript])
 
         if hasattr(self, 'script_aspect'):
 
-            print 'Subscript and superscript have sizes which are %.2f%% of normal text.' % \
-                self.script_aspect
+            print('Subscript and superscript have sizes which are %.2f%% of normal text.' % \
+                self.script_aspect)
 
         if hasattr(self, 'subscript_offset'):
 
-            print 'Subscript is displaced above normal text by %.2f%% of its height.' % \
-                self.subscript_offset
+            print('Subscript is displaced above normal text by %.2f%% of its height.' % \
+                self.subscript_offset)
 
         if hasattr(self, 'superscript_offset'):
 
-            print 'Superscript is displaced above normal text by %.2f%% of its height.' % \
-                self.superscript_offset
+            print('Superscript is displaced above normal text by %.2f%% of its height.' % \
+                self.superscript_offset)
 
         if hasattr(self, 'foreground_colour'):
 
-            print 'Foreground colour: %s' % self.foreground_colour
+            print('Foreground colour: %s' % self.foreground_colour)
 
         if hasattr(self, 'background_colour'):
 
-            print 'Background colour: %s' % self.background_colour
+            print('Background colour: %s' % self.background_colour)
 
 
-        print
-        print 'Text:'
-        print
+        print()
+        print('Text:')
+        print()
 
         if hasattr(self, 'underline'):
-            print 'Text is underlined with level %i.' % self.underline
+            print('Text is underlined with level %i.' % self.underline)
 
         if hasattr(self, 'underline_offset'):
 
-            print 'Underlining occurs %.2f%% of the text size below the text.' % self.underline_offset
+            print('Underlining occurs %.2f%% of the text size below the text.' % self.underline_offset)
 
         if hasattr(self, 'underline_size'):
 
-            print 'The thickness of underlining is %.2f%% of text size.' % self.underline_size
+            print('The thickness of underlining is %.2f%% of text size.' % self.underline_size)
 
         if hasattr(self, 'strikeout'):
-            print 'Text is crossed out (%s).' % ('off', 'on')[self.strikeout]
+            print('Text is crossed out (%s).' % ('off', 'on')[self.strikeout])
 
         if hasattr(self, 'strikeout_colour'):
 
-            print 'Underline/strikeout colour: %s' % self.strikeout_colour
+            print('Underline/strikeout colour: %s' % self.strikeout_colour)
 
         if hasattr(self, 'tracking'):
 
-            print 'Tracking: %.2f/1000 em' % self.tracking
+            print('Tracking: %.2f/1000 em' % self.tracking)
 
         if hasattr(self, 'hyphenation'):
 
-            print 'Text in this style can be split across lines using hyphenation (%s).' % \
-                ('off', 'on')[self.hyphenation]
+            print('Text in this style can be split across lines using hyphenation (%s).' % \
+                ('off', 'on')[self.hyphenation])
             
         if hasattr(self, 'leadering'):
 
-            print 'Leadering string: %s' % self.leadering
+            print('Leadering string: %s' % self.leadering)
 
         if hasattr(self, 'decimal_tab'):
 
-            print 'The decimal tab is "%s" for this style.' % self.decimal_tab
+            print('The decimal tab is "%s" for this style.' % self.decimal_tab)
 
         if self.has_index_label:
-            print 'Show text in the index.'
+            print('Show text in the index.')
 
         if self.has_contents_label:
-            print 'Show text at level %i in the contents.' % self.contents_labels_level
+            print('Show text at level %i in the contents.' % self.contents_labels_level)
 
 
-        print
-        print 'Paragraph:'
-        print
+        print()
+        print('Paragraph:')
+        print()
 
         if hasattr(self, 'above_para'):
 
-            print 'Space above paragraphs in this style: %.2f %s' % (convert(self.above_para), units)
+            print('Space above paragraphs in this style: %.2f %s' % (convert(self.above_para), units))
 
         if hasattr(self, 'below_para'):
 
-            print 'Space below paragraphs in this style: %.2f %s' % (convert(self.below_para), units)
+            print('Space below paragraphs in this style: %.2f %s' % (convert(self.below_para), units))
 
         if hasattr(self, 'justification'):
 
-            print 'Text is aligned using the "%s" scheme.' % self.justification
+            print('Text is aligned using the "%s" scheme.' % self.justification)
 
         if hasattr(self, 'line_spacing'):
 
-            print 'Line spacing: %.2f %s' % (self.line_spacing, self.line_spacing_units)
+            print('Line spacing: %.2f %s' % (self.line_spacing, self.line_spacing_units))
 
         if hasattr(self, 'page_grid_lock'):
 
-            print 'Text in this style is locked to the page grid (%s).' % \
-                ('off', 'on')[self.page_grid_lock]
+            print('Text in this style is locked to the page grid (%s).' % \
+                ('off', 'on')[self.page_grid_lock])
 
         if hasattr(self, 'keep_together_length'):
 
-            print 'Keep paragraphs together up to length: %.2f %s' % \
-                (convert(self.keep_together_length), units)
+            print('Keep paragraphs together up to length: %.2f %s' % \
+                (convert(self.keep_together_length), units))
 
         if hasattr(self, 'keep_together_single_para'):
 
-            print 'Keep single paragraphs together (%s).' % \
-                ('off', 'on')[self.keep_together_single_para]
+            print('Keep single paragraphs together (%s).' % \
+                ('off', 'on')[self.keep_together_single_para])
 
         if hasattr(self, 'keep_together_multiple_para'):
 
-            print 'Keep multiple paragraphs together (%s).' % \
-                ('off', 'on')[self.keep_together_multiple_para]
+            print('Keep multiple paragraphs together (%s).' % \
+                ('off', 'on')[self.keep_together_multiple_para])
 
         if hasattr(self, 'keep_with_next_para'):
 
-            print 'Keep paragraphs together with following ones (%s).' % \
-                ('off', 'on')[self.keep_with_next_para]
+            print('Keep paragraphs together with following ones (%s).' % \
+                ('off', 'on')[self.keep_with_next_para])
 
 
-        print
-        print 'Ruler:'
-        print
+        print()
+        print('Ruler:')
+        print()
 
         if hasattr(self, 'auto_indent'):
-            print 'Automatically indents text (%s).' % ('off', 'on')[self.auto_indent]
+            print('Automatically indents text (%s).' % ('off', 'on')[self.auto_indent])
 
         if hasattr(self, 'first_line_left_margin'):
 
-            print 'First line left hand margin: %.2f %s' % (convert(self.first_line_left_margin), units)
+            print('First line left hand margin: %.2f %s' % (convert(self.first_line_left_margin), units))
 
         if hasattr(self, 'left_margin'):
 
-            print 'Left hand margin: %.2f %s' % (convert(self.left_margin), units)
+            print('Left hand margin: %.2f %s' % (convert(self.left_margin), units))
 
         if hasattr(self, 'right_margin'):
 
-            print 'Right hand margin: %.2f %s' % (convert(self.right_margin), units)
+            print('Right hand margin: %.2f %s' % (convert(self.right_margin), units))
 
         if hasattr(self, 'left_rule_off_margin'):
 
-            print 'Left vertical rule margin: %.2f %s' % (convert(self.left_rule_off_margin), units)
+            print('Left vertical rule margin: %.2f %s' % (convert(self.left_rule_off_margin), units))
 
         if hasattr(self, 'right_rule_off_margin'):
 
-            print 'Right vertical rule margin: %.2f %s' % (convert(self.right_rule_off_margin), units)
+            print('Right vertical rule margin: %.2f %s' % (convert(self.right_rule_off_margin), units))
 
         if self.tab_defns != []:
 
-            print 'Tab definitions:'
-            print
+            print('Tab definitions:')
+            print()
 
             for position, tab_type in self.tab_defns:
 
-                print '  %s at %.2f %s' % (tab_type, convert(position), units)
+                print('  %s at %.2f %s' % (tab_type, convert(position), units))
 
-            print
+            print()
 
 
-        print
-        print 'Rule-offs:'
-        print
+        print()
+        print('Rule-offs:')
+        print()
 
         if hasattr(self, 'rule_off_thickness'):
 
-            print 'Rule-off thickness: %.2f %s' % (convert(self.rule_off_thickness), units)
+            print('Rule-off thickness: %.2f %s' % (convert(self.rule_off_thickness), units))
 
         if hasattr(self, 'rule_off_above'):
 
-            print 'A rule-off appears above text (%s).' % ('off', 'on')[self.rule_off_above]
+            print('A rule-off appears above text (%s).' % ('off', 'on')[self.rule_off_above])
 
             if hasattr(self, 'rule_off_above_offset'):
 
-                print 'Rule-off above text, offset: %.2f %s' % \
-                    (convert(self.rule_off_above_offset), units)
+                print('Rule-off above text, offset: %.2f %s' % \
+                    (convert(self.rule_off_above_offset), units))
 
         if hasattr(self, 'rule_off_below'):
 
-            print 'A rule-off appears below text (%s).' % ('off', 'on')[self.rule_off_below]
+            print('A rule-off appears below text (%s).' % ('off', 'on')[self.rule_off_below])
 
             if hasattr(self, 'rule_off_below_offset'):
 
-                print 'Rule-off below text, offset: %.2f %s' % \
-                    (convert(self.rule_off_below_offset), units)
+                print('Rule-off below text, offset: %.2f %s' % \
+                    (convert(self.rule_off_below_offset), units))
 
         if hasattr(self, 'rule_off_colour'):
 
-            print 'Rule-off colour: %s' % self.rule_off_colour
+            print('Rule-off colour: %s' % self.rule_off_colour)
 
         if hasattr(self, 'vertical_rule_off_width'):
 
-            print 'Vertical rule-off width: %.2f %s' % (convert(self.vertical_rule_off_width), units)
+            print('Vertical rule-off width: %.2f %s' % (convert(self.vertical_rule_off_width), units))
 
-        print
+        print()
 
     def interpret(self):
 
@@ -1912,7 +1912,7 @@ class Style(Common):
         self.paragraph_apply = (self.read_word(i) & 0x20000000) != 0
 
         # New index and contents labels
-        self.has_index_label = (self.read_word(i) & 0x80000000L) != 0
+        self.has_index_label = (self.read_word(i) & 0x80000000) != 0
         self.has_contents_label = (self.read_word(i) & 0x40000000) != 0
 
         # The contents labels level
@@ -2208,7 +2208,7 @@ class Style(Common):
 
             # Line spacing, if defined, is expressed at 0x6c. Whether it is expressed as a percentage
             # of text size is determine by the top bit.
-            if (self.read_word(i) & 0x80000000L) != 0:
+            if (self.read_word(i) & 0x80000000) != 0:
 
                 # A percentage
                 self.line_spacing = ((self.read_word(i) & 0x7fffffff) * 100.0) / 0x10000
@@ -2372,7 +2372,7 @@ class Style(Common):
         for j in range(0, number_of_ruler_tabs):
 
             word = self.read_word(i)
-            self.tab_defns.append( ((word & 0xffffff00L) >> 8, self.tab_type_list[word & 0xff]) )
+            self.tab_defns.append( ((word & 0xffffff00) >> 8, self.tab_type_list[word & 0xff]) )
 
             i = i + 4
 
@@ -2499,7 +2499,7 @@ class UnknownPiece(Common):
     def __repr__(self):
 
         return '<UnknownPiece at %x in "%s": %x - %s - %x>' % \
-            (self.addr[0], self.addr[1], self.start, map(hex, self.data), self.end)
+            (self.addr[0], self.addr[1], self.start, list(map(hex, self.data)), self.end)
 
 
 
@@ -2578,10 +2578,10 @@ class Content(Common):
                     output = ""
                     for item in p.text:
                         
-                        if type(item) == types.StringType:
+                        if type(item) == bytes:
                             
                             if item[-1] == "\x0d":
-                                print string.expandtabs(output+item[:-1], 4)
+                                print(string.expandtabs(output+item[:-1], 4))
                                 output = ""
                             else:
                                 output = output + item
@@ -2591,7 +2591,7 @@ class Content(Common):
                             output = output + "\t"
                         
                     if output != "":
-                        print string.expandtabs(output, 4)
+                        print(string.expandtabs(output, 4))
     
     def after_text(self, i):
 
@@ -2681,7 +2681,7 @@ class Content(Common):
             
             # The word which marks the end of the definition has the same
             # second byte.
-            next = start & 0xffffff00L
+            next = start & 0xffffff00
             
             # The length is the everything but the first byte in the word.
             length = (start >> 8) & 0xffffff
@@ -2722,11 +2722,10 @@ class Content(Common):
                 if self.strict == 1:
 
                     # Be strict about the problem found.
-                    raise ImpressionError, \
-                          'The identifier %x at %x did not match %x at %x in "%s"' % (
+                    raise ImpressionError('The identifier %x at %x did not match %x at %x in "%s"' % (
                             end, self.addr[0] + i, start, self.addr[0] + start_offset,
                             self.addr[1]
-                            )
+                            ))
 
                 else:
 
@@ -2874,11 +2873,11 @@ class StyleCollection:
         # last offset.
         if n >= len(self.style_offsets) - 1:
 
-            raise IndexError, 'list index out of range'
+            raise IndexError('list index out of range')
 
 
         # If the style has not already been read and interpreted then find it in the document.
-        if not self.styles.has_key(n):
+        if n not in self.styles:
 
             #if self.debug and n < (len(self.style_offsets) - 1): print n + 1,
 
@@ -2887,8 +2886,7 @@ class StyleCollection:
 
             if offset is None:
 
-                raise ImpressionError, \
-                    'No style with reference number %i in %s.' % (n, self.filename) 
+                raise ImpressionError('No style with reference number %i in %s.' % (n, self.filename)) 
 
             # Open the document.
             try:
@@ -2899,9 +2897,8 @@ class StyleCollection:
 
             except IOError:
 
-                raise ImpressionError, \
-                    'Could not read style in %s - the file may have been ' % self.filename + \
-                    'moved or deleted.'
+                raise ImpressionError('Could not read style in %s - the file may have been ' % self.filename + \
+                    'moved or deleted.')
 
             # Find the next populated list entry. The last entry (end of style area)
             # will be found if no others are.
@@ -3024,7 +3021,7 @@ class PageCollection(Common):
     def __getitem__(self, n):
 
         # If the page has not already been read and interpreted then find it in the document.
-        if self.pages.has_key(n):
+        if n in self.pages:
 
             # Return the page instance.
             return self.pages[n]
@@ -3033,7 +3030,7 @@ class PageCollection(Common):
         # last offset.
         if n >= len(self.page_offsets) - 1:
 
-            raise IndexError, 'list index out of range'
+            raise IndexError('list index out of range')
 
 
         # Open the document.
@@ -3045,9 +3042,8 @@ class PageCollection(Common):
 
         except IOError:
 
-            raise ImpressionError, \
-                'Could not read page in %s - the file may have been ' % self.filename + \
-                'moved or deleted.'
+            raise ImpressionError('Could not read page in %s - the file may have been ' % self.filename + \
+                'moved or deleted.')
 
         # Set the type of data to follow. [This doesn't mean much here, but when page margins and frames
         # are being defined, it will affect their properties.]
@@ -3074,7 +3070,7 @@ class PageCollection(Common):
 
             start_block = self.read_word()
 
-            block_length = ((start_block & 0xffffff00L) >> 8)
+            block_length = ((start_block & 0xffffff00) >> 8)
             next_offset = start_offset + block_length
 
             # Look for a word with this second byte.
@@ -3091,11 +3087,10 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00L != start_block:
+                if end_block & 0xffffff00 != start_block:
 
-                    raise ImpressionError, \
-                          "The identifier %x at %x did not match %x at %x" % \
-                          (end_block, end_offset, start_block, start_offset)
+                    raise ImpressionError("The identifier %x at %x did not match %x at %x" % \
+                          (end_block, end_offset, start_block, start_offset))
 
                 # Create a new current page of the appropriate class using the data, depending
                 # on whether the page is a master or chapter page.
@@ -3114,11 +3109,10 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00L != start_block:
+                if end_block & 0xffffff00 != start_block:
 
-                    raise ImpressionError, \
-                          "The identifier %x at %x did not match %x at %x" % \
-                          (end_block, end_offset, start_block, start_offset)
+                    raise ImpressionError("The identifier %x at %x did not match %x at %x" % \
+                          (end_block, end_offset, start_block, start_offset))
 
                 # Add this frame to the dictionary of frames associated with the current
                 # master page.
@@ -3138,11 +3132,10 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00L != start_block:
+                if end_block & 0xffffff00 != start_block:
 
-                    raise ImpressionError, \
-                          "The identifier %x at %x did not match %x at %x" % \
-                          (end_block, end_offset, start_block, start_offset)
+                    raise ImpressionError("The identifier %x at %x did not match %x at %x" % \
+                          (end_block, end_offset, start_block, start_offset))
 
                 # Add this frame to the dictionary of frames associated with the current
                 # master page.
@@ -3162,11 +3155,10 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00L != start_block:
+                if end_block & 0xffffff00 != start_block:
 
-                    raise ImpressionError, \
-                          "The identifier %x at %x did not match %x at %x" % \
-                          (end_block, end_offset, start_block, start_offset)
+                    raise ImpressionError("The identifier %x at %x did not match %x at %x" % \
+                          (end_block, end_offset, start_block, start_offset))
 
                 # Add this frame to the dictionary of frames associated with the current
                 # master page.
@@ -3186,11 +3178,10 @@ class PageCollection(Common):
                 end_offset = self.file.tell()
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00L != start_block:
+                if end_block & 0xffffff00 != start_block:
 
-                    raise ImpressionError, \
-                          "The identifier %x at %x did not match %x at %x" % \
-                          (end_block, end_offset, start_block, start_offset)
+                    raise ImpressionError("The identifier %x at %x did not match %x at %x" % \
+                          (end_block, end_offset, start_block, start_offset))
 
             else:
 
@@ -3204,7 +3195,7 @@ class PageCollection(Common):
         if current is not None:
 
             # Sort any remaining frames into the correct order and add them to the page.
-            keys = current_frames.keys()
+            keys = list(current_frames.keys())
             keys.sort()
 
             for k in keys:
@@ -3317,7 +3308,7 @@ class ContentCollection(Common):
 
     def __getitem__(self, pair):
 
-        if type(pair) == types.IntType:
+        if type(pair) == int:
 
             item = pair
             offset = 0
@@ -3327,7 +3318,7 @@ class ContentCollection(Common):
             item, offset = pair 
 
         # Check whether the content has already been found.
-        if self.content.has_key( (item, offset) ):
+        if (item, offset) in self.content:
 
             # Return any content already present.
             return self.content[ (item, offset) ]
@@ -3336,13 +3327,13 @@ class ContentCollection(Common):
         # last offset.
         if item >= len(self.content_offsets) - 1:
 
-            raise IndexError, 'list index out of range'
+            raise IndexError('list index out of range')
 
         # Find the content data if not already present. Note that different items in the content
         # table can point to the same content.
         address = self.content_offsets[item]
 
-        if address not in self.content_found.keys():
+        if address not in list(self.content_found.keys()):
 
             # Open the relevant file.
             if self.content_index is None:
@@ -3356,9 +3347,8 @@ class ContentCollection(Common):
 
                 except IOError:
 
-                    raise ImpressionError, \
-                        'Could not read content in %s - the file ' % self.filename + \
-                        'may have been moved or deleted.'
+                    raise ImpressionError('Could not read content in %s - the file ' % self.filename + \
+                        'may have been moved or deleted.')
 
             else:
 
@@ -3367,7 +3357,7 @@ class ContentCollection(Common):
 
                 filename = ''
 
-                for start, end in self.content_index.keys():
+                for start, end in list(self.content_index.keys()):
 
                     if address >= start and address < end:
 
@@ -3379,7 +3369,7 @@ class ContentCollection(Common):
 
                 if filename == '':
 
-                    raise ImpressionError, 'No content at address 0x%x.' % address
+                    raise ImpressionError('No content at address 0x%x.' % address)
 
                 # Open the relevant file.
 
@@ -3395,9 +3385,8 @@ class ContentCollection(Common):
 
                 except IOError:
 
-                    raise ImpressionError, \
-                        'Could not read content in %s - the file ' % filename + \
-                        'may have been moved or deleted.'
+                    raise ImpressionError('Could not read content in %s - the file ' % filename + \
+                        'may have been moved or deleted.')
 
             # Find the amount of data in this piece of content by finding the the beginning of the
             # next piece of content to follow this one. Note that the references immediately following
@@ -3411,8 +3400,7 @@ class ContentCollection(Common):
             # Read the data and interpret it.
             if amount == 0:
 
-                raise ImpressionError, \
-                      'The content referred to at %x has unknown length.' % address
+                raise ImpressionError('The content referred to at %x has unknown length.' % address)
 
             data = f.read(amount)
 
@@ -3504,7 +3492,7 @@ class Document(Common):
         # Check whether the file exists.
         if os.path.exists(filename) == 0:
 
-            raise ImpressionError, 'No such file: %s' % filename
+            raise ImpressionError('No such file: %s' % filename)
 
         # Open the file or directory.
 
@@ -3518,8 +3506,7 @@ class Document(Common):
                 self.file = open(file, 'rb')
             except IOError:
 
-                raise ImpressionError, \
-                    "Couldn't open the document (!DocData file was missing): %s" % file
+                raise ImpressionError("Couldn't open the document (!DocData file was missing): %s" % file)
 
             self.old_format = 1
             self.docdata = file
@@ -3532,7 +3519,7 @@ class Document(Common):
                 self.file = open(filename, 'rb')
             except IOError:
 
-                raise ImpressionError, "Couldn't open the file %s." % filename
+                raise ImpressionError("Couldn't open the file %s." % filename)
 
             self.old_format = 0
             self.docdata = filename
@@ -3556,12 +3543,12 @@ class Document(Common):
 
         # Read the main table of offsets (first unique entry is assumed to be zero).
         if verbose:
-            print 'Reading offsets...',
+            print('Reading offsets...', end=' ')
 
         self.read_offsets()
         
         if verbose:
-            print 'Done'
+            print('Done')
 
         # Read the styles table (second unique entry).
         self.read_styles()
@@ -3569,7 +3556,7 @@ class Document(Common):
         #show_table('Styles', self.styles)
         
         # Read the borders (third unique entry).
-        if borders and self.offsets.has_key('borders'):
+        if borders and 'borders' in self.offsets:
 
             self.read_borders()
 
@@ -3609,30 +3596,30 @@ class Document(Common):
             self.create_content_table()
         """
 
-        if verbose: print 'Document content scanned in %.1f seconds.' % (time.time() - tick)
+        if verbose: print('Document content scanned in %.1f seconds.' % (time.time() - tick))
 
         # Read the page definitions (sixth unique entry or third from end).
         if verbose:
 
-            print 'Scanning and reading master pages...'
+            print('Scanning and reading master pages...')
             tick = time.time()
 
         self.read_master_pages_table()
         self.read_master_pages()
         
         if verbose:
-            print 'Done in %.1f seconds.' % (time.time() - tick)
+            print('Done in %.1f seconds.' % (time.time() - tick))
 
         # Read the chapter pages (seventh unique entry or second from end)
         if verbose:
 
-            print 'Scanning chapter pages...'
+            print('Scanning chapter pages...')
             tick = time.time()
 
         self.read_chapter_pages_table()
         
         if verbose:
-            print 'Done in %.1f seconds.' % (time.time() - tick)
+            print('Done in %.1f seconds.' % (time.time() - tick))
 
         # Note that the last unique entry in the table of offsets points to the
         # document content. This is referenced through the structure table.
@@ -3670,27 +3657,27 @@ class Document(Common):
             elif variations == 1 and string.lower(file)[:length] == string.lower(name):
                 break
         else:
-            raise ImpressionError, 'Required resource not found: %s in %s' % (name, path)
+            raise ImpressionError('Required resource not found: %s in %s' % (name, path))
 
         full_path = os.path.join(path, file)
 
         if os.path.exists(full_path) == 0:
 
             if directory == 0:
-                raise ImpressionError, 'Required file not found: %s' % full_path
+                raise ImpressionError('Required file not found: %s' % full_path)
 
             elif directory == 1:
-                raise ImpressionError, 'Required directory not found: %s' % full_path
+                raise ImpressionError('Required directory not found: %s' % full_path)
 
         elif os.path.isdir(full_path) != directory:
 
             if directory == 0:
 
-                raise ImpressionError, 'Expected %s to be a file.' % full_path
+                raise ImpressionError('Expected %s to be a file.' % full_path)
 
             elif directory == 1:
 
-                raise ImpressionError, 'Expected %s to be a directory.' % full_path
+                raise ImpressionError('Expected %s to be a directory.' % full_path)
 
         # The resource was found, so return its full path.
         return full_path
@@ -3733,14 +3720,14 @@ class Document(Common):
         # Read the chapter pages (seventh unique entry or second from end)
         if self.verbose:
 
-            print 'Reading chapter pages...'
+            print('Reading chapter pages...')
 
         for i in range(0, len(self.chapter_pages)):
 
-            print self.chapter_pages[i]
+            print(self.chapter_pages[i])
         
         if self.verbose:
-            print 'Done'
+            print('Done')
     
     def read_word(self, file = None, addr = None):
 
@@ -3763,7 +3750,7 @@ class Document(Common):
     
         if length == None and ending == None:
     
-            print 'Internal: Incorrect use of the read_string function.'
+            print('Internal: Incorrect use of the read_string function.')
             sys.exit()
     
         if addr is not None:
@@ -3817,16 +3804,16 @@ class Document(Common):
     
     def info(self):
     
-        print 'Information on %s:' % self.filename
-        print
-        print ' Creator: %s' % self.creator
-        print ' Internal filename: %s' % self.internal_filename
-        print
-        print ' %4i styles' % len(self.styles.keys())
-        print ' %4i items of content' % len(self.content)
-        print ' %4i page definitions' % len(self.master_pages)
-        print ' %4i coordinate definitions' % len(self.chapter_pages)
-        print
+        print('Information on %s:' % self.filename)
+        print()
+        print(' Creator: %s' % self.creator)
+        print(' Internal filename: %s' % self.internal_filename)
+        print()
+        print(' %4i styles' % len(list(self.styles.keys())))
+        print(' %4i items of content' % len(self.content))
+        print(' %4i page definitions' % len(self.master_pages))
+        print(' %4i coordinate definitions' % len(self.chapter_pages))
+        print()
     
     def show_str(self):
     
@@ -3834,10 +3821,10 @@ class Document(Common):
         
             if s.content_type == 'Text':
             
-                print s
+                print(s)
                 
-                print
-                raw_input("Press return")
+                print()
+                input("Press return")
     
     def find_document_details(self):
 
@@ -3966,15 +3953,15 @@ class Document(Common):
 
         else:
 
-            raise ImpressionError, 'Sorry, the version number found in the file' + \
+            raise ImpressionError('Sorry, the version number found in the file' + \
                 ' (%s) corresponds to a document version which' % hex(self.version) + \
-                ' is not supported.'
+                ' is not supported.')
 
         offsets = {}
 
         # Examine the values at each word given by a key in the relevant table format
         # dictionary, using the categories to classify the values in a new dictionary.
-        keys = table_format.keys()
+        keys = list(table_format.keys())
         keys.sort()
 
         for key in keys:
@@ -3985,7 +3972,7 @@ class Document(Common):
             # Read the category under which this value will be stored.
             category = table_format[key]
 
-            if not offsets.has_key(category):
+            if category not in offsets:
 
                 # Create a new category in the offsets dictionary if necessary.
                 offsets[category] = []
@@ -3998,7 +3985,7 @@ class Document(Common):
         
         self.offsets = {}
 
-        for category, values in offsets.items():
+        for category, values in list(offsets.items()):
 
             not_same = 0
             for value in values[1:]:
@@ -4038,7 +4025,7 @@ class Document(Common):
         
         if self.verbose:
 
-            print 'Reading style offsets...',
+            print('Reading style offsets...', end=' ')
 
         #    print hex(keys[1]), hex(keys[2])
         
@@ -4073,7 +4060,7 @@ class Document(Common):
 
         if self.verbose:
 
-            print 'Done'
+            print('Done')
 
     def read_borders(self):
     
@@ -4082,7 +4069,7 @@ class Document(Common):
         
         if self.verbose:
 
-            print 'Reading borders...',
+            print('Reading borders...', end=' ')
 
         border_offsets = []
         
@@ -4111,7 +4098,7 @@ class Document(Common):
         
         for i in range(len(border_offsets)):
 
-            if self.verbose and i < (len(border_offsets) - 1): print i + 1,
+            if self.verbose and i < (len(border_offsets) - 1): print(i + 1, end=' ')
 
             # Find the border data.
             self.file.seek(border_offsets[i])
@@ -4137,7 +4124,7 @@ class Document(Common):
     
         if self.verbose:
 
-            print 'Done'
+            print('Done')
 
 
     def read_mapping_area(self):
@@ -4296,8 +4283,8 @@ class Document(Common):
                     chapters[int(file[7:])] = file
                 except ValueError:
 
-                    raise ImpressionError, 'Unknown form for chapter directory in %s: %s' % \
-                        (self.filename, file)
+                    raise ImpressionError('Unknown form for chapter directory in %s: %s' % \
+                        (self.filename, file))
 
             elif string.lower(file[:8]) == 'masterch':
 
@@ -4305,7 +4292,7 @@ class Document(Common):
                 chapters[0] = file
 
         # Sort the chapters by number.
-        keys = chapters.keys()
+        keys = list(chapters.keys())
         keys.sort()
 
         # Add the chapters, sorted by number, to the required resources list.
@@ -4350,8 +4337,7 @@ class Document(Common):
 
                 except IOError:
 
-                    raise ImpressionError, \
-                        'Problem with file: %s' % file_path
+                    raise ImpressionError('Problem with file: %s' % file_path)
 
                 # Reset the file address.
                 file_addr = 0
@@ -4402,11 +4388,11 @@ class Document(Common):
                         pictures[int(file_number)] = os.path.join(res_path, file)
                     except ValueError:
 
-                        raise ImpressionError, 'Unknown form for picture file: %s' % \
-                            os.path.join(res_path, file)
+                        raise ImpressionError('Unknown form for picture file: %s' % \
+                            os.path.join(res_path, file))
 
             # Sort the pictures by number.
-            keys = pictures.keys()
+            keys = list(pictures.keys())
             keys.sort()
 
             # Add the pictures, sorted by number, to the required resources list.
@@ -4426,7 +4412,7 @@ class Document(Common):
         # no signature for it, create an empty one as a placeholder.
         # Search the previously used chapters dictionary to check, as case issues
         # make filename checking tedious.
-        if 0 not in chapters.keys():
+        if 0 not in list(chapters.keys()):
 
             file_signatures[os.path.join(self.filename, 'MasterChap')] = \
             {
@@ -4448,7 +4434,7 @@ class Document(Common):
 
             # Look for an signature in the dictionary of file signatures which satisfies the
             # requirements of the table signature.
-            for name, fs in file_signatures.items():
+            for name, fs in list(file_signatures.items()):
 
                 # The order in which Story files and identity words can occur in documents
                 # is not necessarily based on ascending order. The use of a dictionary to
@@ -4494,7 +4480,7 @@ class Document(Common):
 
                             # Compare the Story file numbers and lengths.
 
-                            if element[1] not in fs['stories'].keys():
+                            if element[1] not in list(fs['stories'].keys()):
 
                                 # A Story with this number was not found in this Chapter.
                                 failed = 1
@@ -4515,7 +4501,7 @@ class Document(Common):
                         
                         if self.verbose:
 
-                            print 'Found chapter "%s"' % name
+                            print('Found chapter "%s"' % name)
 
                         # Add details about the Text file and any Story files in this Chapter
                         # to the content list.
@@ -4527,9 +4513,9 @@ class Document(Common):
 
             if found == 0:
 
-                raise ImpressionError, 'Could not find a Chapter directory with contents' + \
+                raise ImpressionError('Could not find a Chapter directory with contents' + \
                     ' fitting the description of the signature (%i) given in the document.' % \
-                        table_signatures.index(signature)
+                        table_signatures.index(signature))
 
 
     def create_content_index(self):
@@ -4628,7 +4614,7 @@ class Document(Common):
 
         if self.verbose:
 
-            print 'Reading content offsets...',
+            print('Reading content offsets...', end=' ')
 
         # Construct a list of offsets within the table so that they can be referenced by index.
         # i.e.   0     1     2   ...
@@ -4662,7 +4648,7 @@ class Document(Common):
 
         if self.verbose:
 
-            print 'Done'
+            print('Done')
 
 
     def read_master_pages_table(self):
@@ -4670,7 +4656,7 @@ class Document(Common):
         # Page definitions
         start_addr = self.offsets['master pages']    # -3 5
 
-        if self.offsets.has_key('end master pages'):
+        if 'end master pages' in self.offsets:
 
             end_addr = self.offsets['end master pages']
 
@@ -4689,7 +4675,7 @@ class Document(Common):
         # Page definitions
         start_addr = self.offsets['chapter pages']    # -2 6
 
-        if self.offsets.has_key('end chapter pages'):
+        if 'end chapter pages' in self.offsets:
 
             end_addr = self.offsets['end chapter pages']
 
@@ -4714,7 +4700,7 @@ class Document(Common):
     
         if self.verbose:
 
-            print '  Reading definitions...',
+            print('  Reading definitions...', end=' ')
             verbose_defn = 0
 
         # Set the type of data to follow. [This doesn't mean much here, but when page margins and frames
@@ -4732,7 +4718,7 @@ class Document(Common):
 
             start_block = self.read_word()
 
-            block_length = ((start_block & 0xffffff00L) >> 8)
+            block_length = ((start_block & 0xffffff00) >> 8)
             next_offset = start_offset + block_length
             
             # Look for a word with this second byte.
@@ -4750,11 +4736,10 @@ class Document(Common):
                 # The end of the block must match the beginning.
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00L != start_block:
+                if end_block & 0xffffff00 != start_block:
 
-                    raise ImpressionError, \
-                          "The identifier %x at %x did not match %x at %x" % \
-                          (end_block, end_offset, start_block, start_offset)
+                    raise ImpressionError("The identifier %x at %x did not match %x at %x" % \
+                          (end_block, end_offset, start_block, start_offset))
 
                 # Add the current definition to the list and reset the
                 # current dictionary.
@@ -4770,7 +4755,7 @@ class Document(Common):
                 if self.verbose:
 
                     verbose_defn = verbose_defn + 1
-                    print verbose_defn,
+                    print(verbose_defn, end=' ')
 
             elif block_length > 0:
 
@@ -4789,11 +4774,10 @@ class Document(Common):
                 # The end of the block must match the beginning.
                 end_block = self.read_word()
 
-                if end_block & 0xffffff00L != start_block:
+                if end_block & 0xffffff00 != start_block:
 
-                    raise ImpressionError, \
-                          "The identifier %x at %x did not match %x at %x" % \
-                          (end_block, end_offset, start_block, start_offset)
+                    raise ImpressionError("The identifier %x at %x did not match %x at %x" % \
+                          (end_block, end_offset, start_block, start_offset))
 
             else:
 
@@ -4813,7 +4797,7 @@ class Document(Common):
 
         if self.verbose:
 
-            print 'Done'
+            print('Done')
 
         # Return the page list and index.
         return page_offsets
@@ -4993,21 +4977,21 @@ class Document(Common):
 
 def show_offsets(name, items):
 
-    print name+' offsets:'
+    print(name+' offsets:')
     for i in items:
 
-        print hex(i)
+        print(hex(i))
 
-    print
+    print()
 
 def show_table(name, items):
 
-    print name+' table:'
+    print(name+' table:')
     for i in items:
 
-        print i
+        print(i)
 
-    print
+    print()
 
 def verify(doc):
 
@@ -5019,9 +5003,9 @@ def verify(doc):
 
             if hasattr(f, 'content_ref'):
 
-                print 'Page %i, frame %i (%x, %i), content %s' % \
-                    (i, j, f.flags, f.local, f.content_ref)
-                print doc.content[f.content_ref]
+                print('Page %i, frame %i (%x, %i), content %s' % \
+                    (i, j, f.flags, f.local, f.content_ref))
+                print(doc.content[f.content_ref])
 
             j = j + 1
 
@@ -5048,16 +5032,16 @@ def show_content_refs(doc):
 
     for c in cr:
 
-        if c[0] != last: print
+        if c[0] != last: print()
 
         while c[0] > i:
 
-            print '-'
+            print('-')
             i = i + 1
 
         last = c[0]
                 
-        print c,
+        print(c, end=' ')
         i = i + 1
 
 def show_mapping_area(doc):
@@ -5066,7 +5050,7 @@ def show_mapping_area(doc):
 
         for e in c[1]['elements']:
 
-            print e
+            print(e)
 
 def frame_info(doc, text_only = 0):
 
@@ -5074,7 +5058,7 @@ def frame_info(doc, text_only = 0):
 
     for p in doc.chapter_pages:
 
-        print i, p.page, p.origin
+        print(i, p.page, p.origin)
 
         i = i + 1
 
@@ -5082,7 +5066,7 @@ def frame_info(doc, text_only = 0):
 
             if text_only == 0:
 
-                print '%8x' % f.flags, f.inner_bbox
+                print('%8x' % f.flags, f.inner_bbox)
 
             if hasattr(f, 'content_ref'):
 
@@ -5092,11 +5076,11 @@ def frame_info(doc, text_only = 0):
 
                     if text_only == 1:
     
-                        print '%8x' % f.flags, f.inner_bbox, f.content_ref
+                        print('%8x' % f.flags, f.inner_bbox, f.content_ref)
     
                     for p in c.pieces:
 
                         if isinstance(p, Text):
 
-                            print 'First line at', p.lineinfo
+                            print('First line at', p.lineinfo)
                             break
