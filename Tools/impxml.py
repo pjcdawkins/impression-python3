@@ -32,7 +32,7 @@ import os, string, sys, types
 from xml.dom import minidom
 
 from Impression import *
-from cmdsyntax import Syntax
+import argparse
 
 
 class WriterError(Exception):
@@ -1345,75 +1345,29 @@ class XMLWriter(Writer):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description="Convert Computer Concepts Impression documents to XML.")
+    parser.add_argument("-b", "--begin", type=int, default=0, help="Beginning page number.")
+    parser.add_argument("-e", "--end", type=int, default=-1, help="Ending page number.")
+    parser.add_argument("--outline", action="store_true", help="Show only an outline (no pictures).")
+    parser.add_argument("--lenient", action="store_true", help="Use lenient parsing for the Impression file.")
+    parser.add_argument("--show-all-pictures", action="store_true", help="Show all pictures, even those outside their frame boundaries.")
+    parser.add_argument("infile", help="The Impression file to convert.")
+    parser.add_argument("outdir", help="The directory to write the XML files to.")
 
-    syntax = (
-        "[-b <begin at page>] [-e <end at page>] [--outline] "
-        "[--lenient] [--show-all-pictures] <Impression file> "
-        "<Output directory>"
-        )
-    
-    syntax_obj = Syntax(syntax)
-    
-    # Check the arguments.
-    matches = syntax_obj.get_args(sys.argv[1:])
-    
-    if len(matches) != 1:
-
-        sys.stderr.write('Usage: impxml.py %s\n' % syntax)
-        sys.exit(1)
-    
-    match = matches[0]
-    
-    # Look for beginning and ending pages.
-    if match.has_key("begin at page"):
-
-        try:
-            begin_page = int(match["begin at page"])
-        except ValueError:
-            print '%s is not a valid beginning page number.' % args
-            sys.exit()
-
-    else:
-
-        begin_page = 0
-
-    if match.has_key("end at page"):
-
-        try:
-            end_page = int(match["end at page"])
-        except ValueError:
-            print '%s is not a valid ending page number.' % args
-            sys.exit()
-
-    else:
-
-        end_page = -1
-
-    # Read the input file and output directory details.
-    infile = match["Impression file"]
-    outdir = match["Output directory"]
-
-    # Check that the output directory exists.
+    args = parser.parse_args()
 
     # Create the output directory, if necessary.
-    if not os.path.exists(outdir):
-
-        os.mkdir(outdir)
-
-    elif not os.path.isdir(outdir):
-
-        print '%s already exists and is not a directory.' % outdir
+    if not os.path.exists(args.outdir):
+        os.mkdir(args.outdir)
+    elif not os.path.isdir(args.outdir):
+        print '%s already exists and is not a directory.' % args.outdir
         sys.exit()
 
     # Instantiate a writer object.
     try:
-
-        writer = XMLWriter(infile, not match.has_key("lenient"))
-        writer.write(outdir, begin_page, end_page, match.has_key("outline"),
-            match.has_key("show-all-pictures"))
-
+        writer = XMLWriter(args.infile, not args.lenient)
+        writer.write(args.outdir, args.begin, args.end, args.outline, args.show_all_pictures)
     except WriterError:
-
         e_type, e_value, e_traceback = sys.exc_info()
         output = filter(lambda x: x != None, e_value.args)
         print string.join(output, '\n')
