@@ -244,11 +244,11 @@ class Common:
         if length == None:
     
             # Read until one of the endings was found
-            new = ''
+            new = b''
             while offset < len(self.data):
     
-                c = self.data[offset]
-                if c in ending:
+                c = self.data[offset:offset+1]
+                if c in ending.encode('latin-1'):
                 
                     if include == 1:
                         new = new + c
@@ -258,20 +258,20 @@ class Common:
                 
                 offset = offset + 1
     
-            return new
+            return new.decode('latin-1')
     
         elif ending == None:
     
             # Read the number of characters specified
-            return self.data[offset:offset+length]
+            return self.data[offset:offset+length].decode('latin-1')
     
         else:
             # Read the number of characters specified until an ending is encountered
-            new = ''
+            new = b''
             for i in range(length):
     
-                c = self.data[offset]
-                if c in ending:
+                c = self.data[offset:offset+1]
+                if c in ending.encode('latin-1'):
                 
                     if include == 1:
                         new = new + c
@@ -281,7 +281,7 @@ class Common:
                 
                 offset = offset + 1
     
-            return new
+            return new.decode('latin-1')
     
     def read_word(self, offset):
 
@@ -828,10 +828,10 @@ class Frame(Common):
 
         self.borders = \
         {
-            'top':    self.read_unsigned_byte(self.data[i]),
-            'left':   self.read_unsigned_byte(self.data[i+1]),
-            'right':  self.read_unsigned_byte(self.data[i+2]),
-            'bottom': self.read_unsigned_byte(self.data[i+3])
+            'top':    self.read_unsigned_byte(self.data[i:i+1]),
+            'left':   self.read_unsigned_byte(self.data[i+1:i+2]),
+            'right':  self.read_unsigned_byte(self.data[i+2:i+3]),
+            'bottom': self.read_unsigned_byte(self.data[i+3:i+4])
         }
 
         i = i + 4
@@ -1160,7 +1160,7 @@ class Text(Common):
         
         while i < len(self.data):
         
-            byte = ord(self.data[i])
+            byte = self.data[i]
             
             words = []
             #print i, hex(byte)
@@ -1499,7 +1499,7 @@ class Style(Common):
 
             if key not in new_keys:
 
-                TextStyle.__dict__[key] = self.__dict__[key]
+                setattr(TextStyle, key, getattr(self, key))
 
         # Return the class to use.
         return TextStyle
@@ -1971,7 +1971,7 @@ class Style(Common):
 
         if shortcut != []:
 
-            self.shortcut = string.join(shortcut, ' ')
+            self.shortcut = ' '.join(shortcut)
 
         i = i + 4 # was 0x18
 
@@ -1995,7 +1995,7 @@ class Style(Common):
 
             # If auto indent is used then it can be either off (0) or on (1), as defined in the
             # lowest byte.
-            self.auto_indent = (self.read_unsigned_byte(self.data[i]) & 0x01) != 0
+            self.auto_indent = (self.read_unsigned_byte(self.data[i:i+1]) & 0x01) != 0
 
             i = i + 1
 
@@ -2022,7 +2022,7 @@ class Style(Common):
 
             # The word at 0x40 determines the level of underline to be displayed (by default)
             # with the text. This is either 0 (no underline), 1 or 2.
-            self.underline = self.read_unsigned_byte(self.data[i])
+            self.underline = self.read_unsigned_byte(self.data[i:i+1])
 
             i = i + 1
 
@@ -2030,22 +2030,22 @@ class Style(Common):
 
             # At 0x40 the flags determine whether the text should be presented as subscript or
             # superscript. Note that the text can be either or neither, but not both.
-            self.subscript = (self.read_unsigned_byte(self.data[i]) & 0x03) == 0x01
-            self.superscript = (self.read_unsigned_byte(self.data[i]) & 0x03) == 0x02
+            self.subscript = (self.read_unsigned_byte(self.data[i:i+1]) & 0x03) == 0x01
+            self.superscript = (self.read_unsigned_byte(self.data[i:i+1]) & 0x03) == 0x02
 
             i = i + 1
 
         if has_strikeout:
 
             # The strikeout effect is given in the word at 0x40 and can either be 0 (off) or 1 (on).
-            self.strikeout = (self.read_unsigned_byte(self.data[i]) & 0x01) != 0
+            self.strikeout = (self.read_unsigned_byte(self.data[i:i+1]) & 0x01) != 0
 
             i = i + 1
 
         if has_alignment:
 
             # Justification of the paragraph text is specified using a byte value from 0 to 3.
-            justify = self.read_unsigned_byte(self.data[i])
+            justify = self.read_unsigned_byte(self.data[i:i+1])
 
             self.justification = self.justify_list[justify]
 
@@ -2054,21 +2054,21 @@ class Style(Common):
         if has_keep_single_para:
 
             # Keep together single paragraphs (lowest byte in 0x44).
-            self.keep_together_single_para = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
+            self.keep_together_single_para = (self.read_unsigned_byte(self.data[i:i+1]) & 0x01) == 1
 
             i = i + 1
 
         if has_keep_multiple_para:
 
             # Keep multiple paragraphs
-            self.keep_together_multiple_para = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
+            self.keep_together_multiple_para = (self.read_unsigned_byte(self.data[i:i+1]) & 0x01) == 1
 
             i = i + 1
 
         if has_hyphenation:
 
             # Hyphenation is specified at 0x44. It has a value of 0 (off) or 1 (on).
-            self.hyphenation = (self.read_unsigned_byte(self.data[i]) & 0x01) != 0
+            self.hyphenation = (self.read_unsigned_byte(self.data[i:i+1]) & 0x01) != 0
 
             i = i + 1
 
@@ -2084,14 +2084,14 @@ class Style(Common):
         if has_decimal_tab:
 
             # The decimal tab character is given at 0x48.
-            self.decimal_tab = self.data[i]
+            self.decimal_tab = self.data[i:i+1]
 
             i = i + 1
 
         if has_keep_with_next_para:
 
             # Keep with next paragraph
-            self.keep_with_next_para = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
+            self.keep_with_next_para = (self.read_unsigned_byte(self.data[i:i+1]) & 0x01) == 1
 
             i = i + 1
 
@@ -2114,15 +2114,15 @@ class Style(Common):
         if has_page_grid_lock:
 
             # Style is locked to page grid (lowest byte of 0x50).
-            self.page_grid_lock = (self.read_unsigned_byte(self.data[i]) & 0x01) == 1
+            self.page_grid_lock = (self.read_unsigned_byte(self.data[i:i+1]) & 0x01) == 1
 
             i = i + 1
 
         # Whether rule-offs above and below are present is specified in the flags at 0x50.
         if has_rule_offs:
 
-            self.rule_off_above = (self.read_unsigned_byte(self.data[i]) & 0x02) != 0
-            self.rule_off_below = (self.read_unsigned_byte(self.data[i]) & 0x04) != 0
+            self.rule_off_above = (self.read_unsigned_byte(self.data[i:i+1]) & 0x02) != 0
+            self.rule_off_below = (self.read_unsigned_byte(self.data[i:i+1]) & 0x04) != 0
 
             i = i + 1
 
@@ -2132,13 +2132,13 @@ class Style(Common):
         # values of 0x00 (off) indicate the normal effect behaviour.
         if has_italic:
 
-            self.italic_on = (self.read_unsigned_byte(self.data[i]) & 0xff) == 1
+            self.italic_on = (self.read_unsigned_byte(self.data[i:i+1]) & 0xff) == 1
 
             i = i + 1
 
         if has_bold:
 
-            self.bold_on = (self.read_unsigned_byte(self.data[i]) & 0xff) == 1
+            self.bold_on = (self.read_unsigned_byte(self.data[i:i+1]) & 0xff) == 1
 
             i = i + 1
 
@@ -3761,13 +3761,13 @@ class Document(Common):
         if length == None:
     
             # Read until one of the endings was found
-            new = ''
+            new = b''
             while 1:
     
                 c = self.file.read(1)
                 if not c:
                     break
-                elif c in ending:
+                elif c in ending.encode('latin-1'):
                 
                     if include == 1:
                         new = new + c
@@ -3782,13 +3782,13 @@ class Document(Common):
     
         else:
             # Read the number of characters specified until an ending is encountered
-            new = ''
+            new = b''
             for i in range(length):
     
                 c = self.file.read(1)
                 if not c:
                     break
-                elif c in ending:
+                elif c in ending.encode('latin-1'):
                 
                     if include == 1:
                         new = new + c
@@ -3800,7 +3800,7 @@ class Document(Common):
 
             self.file.seek(old_addr, 0)
 
-        return new
+        return new.decode('latin-1')
     
     def info(self):
     

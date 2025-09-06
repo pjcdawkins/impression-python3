@@ -28,7 +28,7 @@ impxml.py
 Write the contents of an Impression document to an XML file.
 """
 
-import os, string, sys, types
+import os, sys, types
 from xml.dom import minidom
 
 from Impression import *
@@ -46,7 +46,7 @@ def clean_string(s):
 
     for i in s:
 
-        if ord(i) >= 32:
+        if i >= ' ':
 
             new = new + i
 
@@ -712,7 +712,7 @@ class XMLWriter(Writer):
 
         try:
 
-            f = open(path, 'wb')
+            f = open(path, 'w', encoding='utf-8')
 
         except IOError:
 
@@ -1118,7 +1118,7 @@ class XMLWriter(Writer):
                     if type(i) == bytes:
 
                         # Split the text up if it contains spaces.
-                        words = string.split(clean_string(i), ' ')
+                        words = clean_string(i.decode('latin-1')).split(' ')
 
                         for word in words[:-1]:
 
@@ -1336,7 +1336,7 @@ class XMLWriter(Writer):
 
         if style == 'roman':
 
-            return string.lower(s)
+            return s.lower()
 
         else:
 
@@ -1369,7 +1369,7 @@ if __name__ == '__main__':
     except WriterError:
         e_type, e_value, e_traceback = sys.exc_info()
         output = [x for x in e_value.args if x != None]
-        print(string.join(output, '\n'))
+        print('\n'.join(output))
         sys.exit()
 
     # Exit
