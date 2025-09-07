@@ -3,3 +3,4 @@ __pycache__/
 /build/
 /output_xml/
 GEMINI.md
+*.egg-info/
